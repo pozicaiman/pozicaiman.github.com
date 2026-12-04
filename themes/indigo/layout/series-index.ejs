@@ -1,0 +1,109 @@
+<%- partial('_partial/header', {
+    title: page.title || '技术专栏',
+    hdClass: 'page-header'
+}) %>
+
+<%
+function slugify(name) {
+  return String(name || '').toLowerCase().replace(/[\s_]+/g, '-').replace(/[^\w\u4e00-\u9fa5-]/g, '').slice(0, 60);
+}
+function sortPosts(ps) {
+  return ps.slice().sort(function(p1, p2){
+    var o1 = Number(p1.order || p1.chapter || 0);
+    var o2 = Number(p2.order || p2.chapter || 0);
+    if (o1 && o2 && o1 !== o2) return o1 - o2;
+    if (p1.date && p2.date) return p1.date - p2.date;
+    return 0;
+  });
+}
+
+var seriesMap = {};
+site.posts.each(function(post){
+  var src = String(post.source || '');
+  var parts = src.split('/');
+  // series/<slug>/xxx.md → parts=['series','slug','xxx.md']，parts[1] 是系列名
+  if (parts.length >= 3 && parts[0] === 'series') {
+    var dir = parts[1];
+    if (!seriesMap[dir]) seriesMap[dir] = [];
+    seriesMap[dir].push(post);
+  }
+});
+
+var seriesList = Object.keys(seriesMap)
+  .filter(function(dir){ return seriesMap[dir].length > 0; })
+  .map(function(dir){
+    var sp = sortPosts(seriesMap[dir]);
+    return {
+      slug: slugify(dir),
+      dir: dir,
+      // 专题链接直接指向该专栏第一篇章节文档；无章节时回退到系列页
+      path: sp.length ? url_for(sp[0].path) : url_for('/series/' + dir + '/'),
+      name: dir,
+      count: sp.length,
+      posts: sp.map(function(p){ return { title: p.title, path: url_for(p.path), date: p.date ? p.date.format('YYYY-MM-DD') : '' }; })
+    };
+  })
+  .sort(function(a, b){ return a.name.localeCompare(b.name, 'zh-CN'); });
+
+var pageContent = page.content || '';
+%>
+
+<div class="container body-wrap series-index-page">
+
+  <% if (pageContent && /\w/.test(pageContent)) { %>
+    <div class="page-description fade"><%- pageContent %></div>
+  <% } %>
+
+  <% if (seriesList.length === 0) { %>
+
+    <div class="series-empty">
+      <h3>暂无技术专栏</h3>
+      <p>在 <code>source/series/</code> 下创建系列目录并放入 Markdown 章节后，这里会自动生成对应的专栏。</p>
+    </div>
+
+  <% } else { %>
+
+    <div class="series-tree">
+
+      <% seriesList.forEach(function(series){ %>
+        <div class="series-tree-node">
+          <div class="series-tree-row" data-toggle="series-tree-<%= series.slug %>">
+            <i class="icon icon-angle-right series-tree-arrow"></i>
+            <i class="icon icon-folder series-tree-folder"></i>
+            <a class="series-tree-title" href="<%- series.path %>"><%= series.name %></a>
+            <span class="series-tree-count"><%= series.count %> 篇</span>
+          </div>
+          <ul class="series-tree-children" id="series-tree-<%= series.slug %>">
+            <% series.posts.forEach(function(p){ %>
+              <li class="series-tree-leaf">
+                <i class="icon icon-file-text"></i>
+                <a href="<%- p.path %>"><%= p.title %></a>
+                <% if (p.date) { %><span class="series-tree-date"><%= p.date %></span><% } %>
+              </li>
+            <% }); %>
+          </ul>
+        </div>
+      <% }); %>
+
+    </div>
+
+  <% } %>
+
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-toggle]').forEach(function(row){
+    row.addEventListener('click', function(e){
+      // 点击链接本身时不触发折叠（让浏览器正常跳转）
+      if (e.target.closest('a')) return;
+      e.preventDefault();
+      var id = row.getAttribute('data-toggle');
+      var children = document.getElementById(id);
+      if (!children) return;
+      var isOpen = row.classList.toggle('open');
+      children.classList.toggle('open', isOpen);
+    });
+  });
+})();
+</script>

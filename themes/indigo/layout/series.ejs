@@ -1,0 +1,385 @@
+<%- partial('_partial/header', {
+    title: page.title,
+    hdClass: 'page-header'
+}) %>
+
+<%
+// ---- EJS 运行时直接从 site.posts 扫描所有系列（不依赖 before_generate 注入） ----
+function slugify(name) {
+  return String(name || '').toLowerCase().replace(/[\s_]+/g, '-').replace(/[^\w\u4e00-\u9fa5-]/g, '').slice(0, 60);
+}
+function sortPosts(ps) {
+  return ps.slice().sort(function(p1, p2){
+    var o1 = Number(p1.order || p1.chapter || 0);
+    var o2 = Number(p2.order || p2.chapter || 0);
+    if (o1 && o2 && o1 !== o2) return o1 - o2;
+    if (p1.date && p2.date) return p1.date - p2.date;
+    return 0;
+  });
+}
+
+var seriesSlug = page.series || '';
+var currentSource = String(page.source || '');
+// 当前页面是否为专栏章节页（series/<系列>/xxx.md，排除系列 index.md）
+var isChapterPage = currentSource.indexOf('series/') === 0 && !/\/index\.md$/.test(currentSource);
+if (!seriesSlug && isChapterPage) seriesSlug = currentSource.split('/')[1];
+
+var seriesMap = {};
+
+site.posts.each(function(post){
+  var src = String(post.source || '');
+  var parts = src.split('/');
+  if (parts.length >= 3 && parts[0] === 'series') {
+    var dir = parts[1];
+    if (!seriesMap[dir]) seriesMap[dir] = [];
+    seriesMap[dir].push(post);
+  }
+});
+
+var allSeries = Object.keys(seriesMap)
+  .filter(function(dir){ return seriesMap[dir].length > 0; })
+  .map(function(dir){
+    var sp = sortPosts(seriesMap[dir]);
+    return {
+      slug: slugify(dir),
+      dir: dir,
+      path: url_for('/series/' + dir + '/'),
+      name: dir,
+      count: sp.length,
+      posts: sp.map(function(p){ return { title: p.title, path: url_for(p.path) }; })
+    };
+  })
+  .sort(function(a, b){ return a.name.localeCompare(b.name, 'zh-CN'); });
+
+// page.series 可能来自自动补全的 slug，也可能直接是目录名，两种都兼容
+var series = allSeries.find(function(s){ return s.slug === seriesSlug || s.dir === seriesSlug; });
+var seriesName = series ? series.name : page.title;
+var posts = series ? series.posts : [];
+var rawPosts = sortPosts(seriesMap[series ? series.dir : seriesName] || []);
+var firstPost = rawPosts.length ? rawPosts[0] : null;
+
+// 直接打开某一章节 URL 时，默认展示当前章节而不是第一章
+var currentChapterPath = isChapterPage ? url_for(page.path) : '';
+var initialIndex = 0;
+if (currentChapterPath) {
+  var normCurrent = String(currentChapterPath).replace(/\/+$/, '');
+  for (var ci = 0; ci < posts.length; ci++) {
+    if (String(posts[ci].path).replace(/\/+$/, '') === normCurrent) {
+      initialIndex = ci;
+      break;
+    }
+  }
+}
+var initialPost = rawPosts.length ? (isChapterPage ? rawPosts[initialIndex] : firstPost) : null;
+var currentSeriesDir = series ? series.dir : String(page.series || '');
+%>
+
+<div class="container body-wrap series-page">
+
+  <!-- 面包屑 -->
+  <div class="series-breadcrumb">
+    <a href="<%- url_for('/') %>">主页</a>
+    <i class="icon icon-angle-right"></i>
+    <a href="<%- url_for('/series/') %>">技术专栏</a>
+    <i class="icon icon-angle-right"></i>
+    <span><%= seriesName %></span>
+  </div>
+
+  <div class="series-layout">
+
+    <!-- 左侧：章节树 + 系列切换 -->
+    <aside class="series-sidebar" id="series-sidebar">
+      <div class="series-toggle" id="series-toggle">
+        <i class="icon icon-lg icon-list"></i>
+        <span>章节导航</span>
+      </div>
+
+      <div class="series-sidebar-inner">
+
+        <% if (allSeries && allSeries.length > 1) { %>
+        <div class="series-switch">
+          <label>当前系列</label>
+          <select id="series-switch-select" onchange="location.href='/series/' + this.value + '/';">
+            <% allSeries.forEach(function(s){ %>
+              <option value="<%= encodeURIComponent(s.dir) %>" <%= (s.slug === seriesSlug || s.dir === seriesSlug) ? 'selected' : '' %>><%= s.name %>（<%= s.count %>）</option>
+            <% }); %>
+          </select>
+        </div>
+        <% } %>
+
+        <nav class="series-chapter-nav">
+          <h4 class="series-sidebar-title"><%= seriesName %> · 章节目录</h4>
+          <ul class="series-chapter-list" id="series-chapter-list">
+            <% posts.forEach(function(p, i){ %>
+              <li class="chapter-item <%= i === initialIndex ? 'active' : '' %>" data-path="<%- url_for(p.path) %>">
+                <a href="<%- url_for(p.path) %>" class="chapter-link" data-spa="1">
+                  <span class="chapter-index"><%= i + 1 %></span>
+                  <span class="chapter-title"><%= p.title %></span>
+                </a>
+              </li>
+            <% }); %>
+          </ul>
+        </nav>
+
+        <div class="series-sidebar-footer">
+          <a href="<%- url_for('/series/') %>" class="series-all-link">
+            <i class="icon icon-reorder"></i> 查看全部系列
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧：正文（SPA 异步切换） -->
+    <section class="series-main" id="series-main">
+
+      <% if (posts.length > 0 && initialPost) { %>
+
+        <article class="post-article article-type-post fade" id="series-current-article" itemscope itemtype="http://schema.org/BlogPosting">
+
+          <div class="post-card">
+            <h1 class="post-card-title" itemprop="headline"><%= initialPost.title %></h1>
+
+            <div class="post-meta">
+              <time class="date" datetime="<%= initialPost.date.format('YYYY-MM-DDTHH:mm:ssZ') %>" itemprop="datePublished">
+                <i class="icon icon-calendar"></i>
+                <%= initialPost.date.format('YYYY-MM-DD') %>
+              </time>
+              <% if (initialPost.tags && initialPost.tags.length) { %>
+                <div class="tags" itemprop="keywords">
+                  <i class="icon icon-tags"></i>
+                  <% initialPost.tags.each(function(tag){ %>
+                    <a href="<%- url_for(tag.path) %>"><%= tag.name %></a>
+                  <% }); %>
+                </div>
+              <% } %>
+            </div>
+
+            <div class="post-content" id="post-content" itemprop="postContent">
+              <%- initialPost.content %>
+            </div>
+          </div>
+
+        </article>
+
+        <% if (posts.length > 1) { %>
+        <nav class="post-nav series-nav" id="series-nav"></nav>
+        <% } %>
+
+        <div class="series-loading" id="series-loading" hidden>
+          <div class="series-spinner"></div>
+          <p>加载章节中…</p>
+        </div>
+
+      <% } else { %>
+
+        <div class="series-empty">
+          <h3>「<%= seriesName %>」系列暂无章节</h3>
+          <p>请在 <code>source/series/<%= seriesName %>/</code> 下添加 Markdown 文档。</p>
+        </div>
+
+      <% } %>
+
+    </section>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var seriesSlug = <%= JSON.stringify(encodeURIComponent(currentSeriesDir)) %>;
+  var posts = <%- JSON.stringify(posts, null, 0) %>;
+
+  var main = document.getElementById('series-main');
+  var sidebar = document.getElementById('series-sidebar');
+  var list = document.getElementById('series-chapter-list');
+  var loading = document.getElementById('series-loading');
+  var toggle = document.getElementById('series-toggle');
+  var nav = document.getElementById('series-nav');
+
+  if (!main || !list) return;
+
+  var normalize = function(p){ return p.replace(/\/+$/, ''); };
+
+  // 当前显示的 post 路径（章节页直接定位当前章节，系列页默认第一章）
+  var currentPostPath = posts.length ? normalize(posts[<%- initialIndex %>].path) : '';
+  var currentIndex = <%- initialIndex %>;
+
+  var allItems = list.querySelectorAll('.chapter-item');
+
+  function highlight(path) {
+    var normPath = normalize(path);
+    allItems.forEach(function(li){
+      var dataPath = normalize(li.getAttribute('data-path') || '');
+      if (!dataPath) {
+        var link = li.querySelector('.chapter-link');
+        dataPath = link ? normalize(link.getAttribute('href')) : '';
+      }
+      var active = normPath === dataPath;
+      li.classList.toggle('active', active);
+      if (active) li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  }
+  highlight(currentPostPath);
+
+  // 根据 currentIndex 动态渲染上下章按钮
+  function renderNav(index) {
+    if (!nav) return;
+    var size = posts.length;
+    if (size <= 1) { nav.innerHTML = ''; return; }
+
+    var prevItem = index > 0 ? posts[index - 1] : null;
+    var nextItem = index < size - 1 ? posts[index + 1] : null;
+
+    var html = '';
+    if (prevItem) {
+      html += '<a class="post-nav-item post-nav-prev series-nav-btn" href="' + prevItem.path + '" data-path="' + prevItem.path + '" data-spa="1">'
+            + '<i class="icon icon-arrow-left"></i>'
+            + '<span>上一章：' + prevItem.title + '</span></a>';
+    } else {
+      html += '<span class="post-nav-item post-nav-prev series-nav-btn series-nav-disabled"><i class="icon icon-arrow-left"></i><span>已是第一章</span></span>';
+    }
+    if (nextItem) {
+      html += '<a class="post-nav-item post-nav-next series-nav-btn" href="' + nextItem.path + '" data-path="' + nextItem.path + '" data-spa="1">'
+            + '<span>下一章：' + nextItem.title + '</span>'
+            + '<i class="icon icon-arrow-right"></i></a>';
+    } else {
+      html += '<span class="post-nav-item post-nav-next series-nav-btn series-nav-disabled"><span>已是最后一章</span><i class="icon icon-arrow-right"></i></span>';
+    }
+    nav.innerHTML = html;
+    bindInnerLinks(nav);
+  }
+
+  function findIndex(path) {
+    var norm = normalize(path);
+    for (var i = 0; i < posts.length; i++) {
+      if (normalize(posts[i].path) === norm) return i;
+    }
+    return -1;
+  }
+
+  function hideLoadingSafe() {
+    if (loading) loading.hidden = true;
+  }
+
+  function loadChapter(path, push) {
+    var norm = normalize(path);
+    if (norm === currentPostPath) return;
+
+    if (loading) loading.hidden = false;
+    var article = document.getElementById('series-current-article');
+    if (article) article.classList.add('fade-out');
+
+    // 超时保护：10 秒后强制 hide + 整页跳转
+    var timedOut = false;
+    var timer = setTimeout(function(){
+      timedOut = true;
+      hideLoadingSafe();
+      console.warn('[series] timeout, fallback to full load:', path);
+      window.location.href = path;
+    }, 10000);
+
+    fetch(path, { credentials: 'same-origin' })
+      .then(function(res){ return res.text(); })
+      .then(function(html){
+        if (timedOut) return;
+        clearTimeout(timer);
+        try {
+          var parser = new DOMParser();
+          var doc = parser.parseFromString(html, 'text/html');
+          var newArticle = doc.querySelector('.post-article');
+          if (!newArticle) throw new Error('.post-article not found in fetched HTML');
+
+          var oldArticle = document.getElementById('series-current-article');
+          if (oldArticle) {
+            oldArticle.classList.remove('fade-out');
+            oldArticle.innerHTML = newArticle.innerHTML;
+            bindInnerLinks(oldArticle);
+          }
+
+          currentPostPath = norm;
+          var idx = findIndex(norm);
+          if (idx >= 0) {
+            currentIndex = idx;
+            highlight(norm);
+            renderNav(idx);
+          }
+
+          var newTitle = doc.querySelector('title');
+          if (newTitle) document.title = newTitle.textContent;
+          var headerTitle = document.querySelector('.page-header .title');
+          var newH1 = newArticle.querySelector('.post-card-title');
+          if (headerTitle && newH1) headerTitle.textContent = newH1.textContent;
+
+          hideLoadingSafe();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          if (push && normalize(location.pathname) !== norm) {
+            history.pushState({ series: seriesSlug, path: norm }, '', norm + '/');
+          }
+        } catch (innerErr) {
+          console.error('[series] parse/render error:', innerErr);
+          hideLoadingSafe();
+          window.location.href = path;
+        }
+      })
+      .catch(function(err){
+        if (timedOut) return;
+        clearTimeout(timer);
+        hideLoadingSafe();
+        console.error('[series] fetch failed:', err);
+        window.location.href = path;
+      });
+  }
+
+  function bindInnerLinks(container) {
+    if (!container) return;
+    container.querySelectorAll('a[data-spa="1"]').forEach(function(a){
+      if (a._seriesBound) return;
+      a._seriesBound = true;
+      a.addEventListener('click', function(e){
+        var href = a.getAttribute('href');
+        if (!href || a.getAttribute('target') === '_blank') return;
+        e.preventDefault();
+        loadChapter(href, true);
+      });
+    });
+  }
+
+  // 左侧章节树点击拦截
+  list.addEventListener('click', function(e){
+    var a = e.target.closest('a.chapter-link');
+    if (!a) return;
+    e.preventDefault();
+    // 点击后立即在侧栏切换高亮，避免依赖路径匹配导致高亮滞后
+    var clicked = a.closest('.chapter-item');
+    if (clicked) {
+      allItems.forEach(function(item){
+        item.classList.toggle('active', item === clicked);
+      });
+    }
+    loadChapter(a.getAttribute('href'), true);
+  });
+
+  // popstate 回退/前进
+  window.addEventListener('popstate', function(e){
+    var targetPath = (e.state && e.state.path) ? e.state.path : location.pathname;
+    var idx = findIndex(targetPath);
+    if (idx >= 0) {
+      loadChapter(posts[idx].path, false);
+    } else if (normalize(targetPath).indexOf('/series/' + seriesSlug) === 0) {
+      // 回到 /series/demo/ 这种根路径 → 显示第一章
+      loadChapter(posts[0].path, false);
+    }
+  });
+
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function(){
+      sidebar.classList.toggle('collapsed');
+    });
+  }
+
+  // 初始化：渲染 nav + 绑定正文内 SPA 链接
+  renderNav(currentIndex);
+  bindInnerLinks(document.getElementById('series-current-article'));
+})();
+</script>

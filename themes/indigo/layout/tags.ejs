@@ -5,7 +5,7 @@
 <div class="container body-wrap fade">
     <% if (is_tag()) { %>
         <div class="waterfall">
-        <% page.posts.each(function(post){ %>
+        <% page.posts.each(function(post){ if (is_series_post(post)) return; %>
 
             <%- partial('_partial/archive', {post: post, date_format: config.date_format}) %>
 

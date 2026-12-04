@@ -4,17 +4,22 @@
     var postTotal = 0;
 
     site.tags.each(function(tag) {
-        if (tag.posts.length) {
+        var count = 0;
+        tag.posts.each(function(post) {
+            if (!is_series_post(post)) count++;
+        });
+        if (count) {
+            tag._visibleCount = count;
             tagList.push(tag);
-            postTotal += tag.posts.length;
+            postTotal += count;
         }
     });
 
     tagList.sort(function(a, b) {
-        return b.posts.length - a.posts.length;
+        return b._visibleCount - a._visibleCount;
     });
 
-    var maxCount = tagList.length ? tagList[0].posts.length : 1;
+    var maxCount = tagList.length ? tagList[0]._visibleCount : 1;
 %>
 <div class="tag-cloud">
     <div class="tag-cloud-head">
@@ -28,7 +33,7 @@
     </div>
     <div class="tag-cloud-list">
     <% tagList.forEach(function(tag) {
-        var count = tag.posts.length;
+        var count = tag._visibleCount;
         var ratio = count / maxCount;
         var tier = ratio >= 0.6 ? 'tier-hot' : (ratio >= 0.3 ? 'tier-warm' : 'tier-cold');
     %>

@@ -5,7 +5,7 @@
 <div class="container body-wrap">
 
     <ul class="post-list">
-    <% page.posts.each(function(post){ %>
+    <% page.posts.each(function(post){ if (is_series_post(post)) return; %>
         <li class="post-list-item fade">
             <%- partial('_partial/index-item', {
                 post: post,

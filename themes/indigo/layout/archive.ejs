@@ -7,6 +7,7 @@
         var posts = [];
 
         page.posts.each(function(post){
+            if (is_series_post(post)) return;
             posts.push(post);
         });
 

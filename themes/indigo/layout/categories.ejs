@@ -6,7 +6,8 @@
     <%
         if(is_category()) { %>
             <div class="waterfall">
-          <% page.posts.each(function(post){ %>
+          <% page.posts.each(function(post){
+              if (is_series_post(post)) return; %>
 
             <%- partial('_partial/archive', {post: post, date_format: config.date_format}) %>
 
@@ -14,13 +15,17 @@
             </div>
         <% } else {
             site.categories.each(function(cate){
-                if(cate.length) {
+                var visiblePosts = [];
+                cate.posts.each(function(post){
+                    if (!is_series_post(post)) visiblePosts.push(post);
+                });
+                if(visiblePosts.length) {
             %>
 
             <h3 class="archive-separator" id="tag-<%=cate.name %>"><%=cate.name %></h3>
 
             <div class="waterfall">
-            <% cate.posts.each(function(post){  %>
+            <% visiblePosts.forEach(function(post){  %>
 
                 <%- partial('_partial/archive', {post: post, date_format: config.date_format}) %>
             <% }) %>
