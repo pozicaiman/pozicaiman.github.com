@@ -1,3 +1,16 @@
+---
+title: Agentic SRE 与 AIOps 治理能力
+date: 2026-12-08 09:00:00
+categories:
+  - OpsExpertArch
+tags:
+  - AIOps
+  - Agentic SRE
+  - 智能运维
+  - SRE
+order: 1
+---
+
 # Agentic SRE 与 AIOps 治理能力
 
 > 文档版本：v1.0　｜　编制日期：2026-12-08　｜　文档状态：可评审

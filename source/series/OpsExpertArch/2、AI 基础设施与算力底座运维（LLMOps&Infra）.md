@@ -1,3 +1,16 @@
+---
+title: AI 基础设施与算力底座运维（LLMOps & Infra）
+date: 2026-12-08 09:30:00
+categories:
+  - OpsExpertArch
+tags:
+  - LLMOps
+  - GPU
+  - 算力调度
+  - 推理优化
+order: 2
+---
+
 # AI 基础设施与算力底座运维技术规范（LLMOps & Infra）
 
 > 文档版本：v1.0　｜　编制日期：2026-12-08　｜　文档状态：可评审

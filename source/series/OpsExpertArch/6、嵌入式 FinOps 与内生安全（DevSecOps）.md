@@ -1,3 +1,16 @@
+---
+title: 嵌入式 FinOps 与内生安全（DevSecOps）
+date: 2026-12-08 11:30:00
+categories:
+  - OpsExpertArch
+tags:
+  - FinOps
+  - DevSecOps
+  - 云成本
+  - 安全左移
+order: 6
+---
+
 # 嵌入式 FinOps 与内生安全（DevSecOps）
 
 > 文档版本：v1.0　｜　编制日期：2026-12-08　｜　文档状态：可评审
