@@ -1,0 +1,126 @@
+/* =========================================================
+   操作手册总览页（/manuals/）样式
+   ========================================================= */
+
+.manuals-index-page {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.manuals-grid {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.manual-card {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -webkit-flex-direction: column;
+            flex-direction: column;
+    -webkit-box-flex: 1;
+    -webkit-flex: 1 1 320px;
+            flex: 1 1 320px;
+    max-width: 100%;
+    min-width: 280px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    padding: 22px 24px;
+    text-decoration: none;
+    .transition(.2s);
+
+    &:hover {
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        -webkit-transform: translateY(-2px);
+                transform: translateY(-2px);
+        text-decoration: none;
+
+        .manual-card-title { color: @primaryColor; }
+        .manual-card-enter { color: @primaryColor; }
+    }
+
+    .manual-card-head {
+        display: -webkit-box;
+        display: -webkit-flex;
+        display: flex;
+        -webkit-box-align: center;
+                align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .manual-card-icon {
+        font-size: 22px;
+        color: @primaryColor;
+    }
+
+    .manual-card-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 500;
+        color: @primaryTextColor;
+        line-height: 1.4;
+        .transition(.2s);
+    }
+
+    .manual-card-desc {
+        margin: 0 0 14px;
+        font-size: 13px;
+        color: @secondaryTextColor;
+        line-height: 1.7;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .manual-card-meta {
+        display: -webkit-box;
+        display: -webkit-flex;
+        display: flex;
+        -webkit-box-align: center;
+                align-items: center;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid #f0f0f0;
+        font-size: 12px;
+        color: @dividerColor;
+
+        i { margin-right: 4px; }
+    }
+
+    .manual-card-enter {
+        margin-left: auto;
+        color: @secondaryTextColor;
+        font-weight: 500;
+        .transition(.2s);
+
+        i { margin-left: 2px; margin-right: 0; }
+    }
+}
+
+.manuals-empty {
+    padding: 60px 40px;
+    text-align: center;
+    color: @secondaryTextColor;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+    p { margin: 8px 0; }
+    code { padding: 2px 6px; }
+}
+
+@media screen and (max-width: 640px) {
+    .manuals-grid { gap: 14px; margin-top: 16px; }
+    .manual-card { padding: 18px; min-width: 100%; }
+}

@@ -1,0 +1,247 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>集群网络连通性检查 &mdash; Kubernetes 集群运维操作手册 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://pozicaiman.github.io/manuals/k8s-ops/network-check.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=86952a2f"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=540d3cec"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="安全合规检查" href="security-check.html" />
+    <link rel="prev" title="etcd 集群健康检查" href="etcd-check.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Kubernetes 集群运维操作手册
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="inspection.html">日常巡检</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id2">巡检目标</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id3">巡检项与判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id4">快速巡检脚本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id5">巡检记录</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cert-check.html">证书到期检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id3">前置条件</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id4">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id5">判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id6">证书续期</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id7">常见问题</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="etcd-check.html">etcd 集群健康检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id1">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id2">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id3">判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#db">DB 超限处置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id4">备份验证</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">集群网络连通性检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id3">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">分层判定</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#endpoints">Endpoints 为空快速定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">清理测试资源</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="security-check.html">安全合规检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id3">容器运行时安全</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id4">镜像与镜像源</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#rbac">RBAC 最小权限</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id5">网络暴露面</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id6">整改闭环</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="incident.html">常见故障处置</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="incident.html#pod-pending">Pod 一直 Pending</a></li>
+<li class="toctree-l2"><a class="reference internal" href="incident.html#pod">Pod 频繁重启</a></li>
+<li class="toctree-l2"><a class="reference internal" href="incident.html#id2">回滚变更</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Kubernetes 集群运维操作手册</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">集群网络连通性检查</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>集群网络连通性检查<a class="headerlink" href="#id1" title="链接到此标题。"></a></h1>
+<section id="id2">
+<h2>检查目的<a class="headerlink" href="#id2" title="链接到此标题。"></a></h2>
+<p>覆盖 Pod 间通信、Service 转发与 DNS 解析三条链路。网络类故障占运行期故障的
+比重高，且表象（超时、连不上）与根因（CNI、kube-proxy、CoreDNS）距离远，
+需要按固定顺序逐层排查。</p>
+</section>
+<section id="id3">
+<h2>检查步骤<a class="headerlink" href="#id3" title="链接到此标题。"></a></h2>
+<ol class="arabic">
+<li><p>部署巡检用双副本测试 Pod：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>run<span class="w"> </span>net-check<span class="w"> </span>--image<span class="o">=</span>busybox:1.36<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--overrides<span class="o">=</span><span class="s1">&#39;{&quot;spec&quot;:{&quot;nodeName&quot;:&quot;&lt;node-a&gt;&quot;}}&#39;</span><span class="w"> </span>--<span class="w"> </span>sleep<span class="w"> </span><span class="m">3600</span>
+kubectl<span class="w"> </span>run<span class="w"> </span>net-check2<span class="w"> </span>--image<span class="o">=</span>busybox:1.36<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--overrides<span class="o">=</span><span class="s1">&#39;{&quot;spec&quot;:{&quot;nodeName&quot;:&quot;&lt;node-b&gt;&quot;}}&#39;</span><span class="w"> </span>--<span class="w"> </span>sleep<span class="w"> </span><span class="m">3600</span>
+</pre></div>
+</div>
+</li>
+<li><p>跨节点 Pod 直连（验证 CNI 隧道）：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>net-check<span class="w"> </span>--<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;pod2-ip&gt;
+</pre></div>
+</div>
+</li>
+<li><p>ClusterIP 转发（验证 kube-proxy 规则）：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>net-check<span class="w"> </span>--<span class="w"> </span>wget<span class="w"> </span>-qO-<span class="w"> </span>--timeout<span class="o">=</span><span class="m">3</span><span class="w"> </span>http://kube-dns.kube-system.svc:8080/healthz
+</pre></div>
+</div>
+</li>
+<li><p>DNS 解析（验证 CoreDNS 链路）：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>net-check<span class="w"> </span>--<span class="w"> </span>nslookup<span class="w"> </span>kubernetes.default.svc.cluster.local
+</pre></div>
+</div>
+</li>
+<li><p>检查 CoreDNS 自身状态：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>-l<span class="w"> </span>k8s-app<span class="o">=</span>kube-dns
+kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>-l<span class="w"> </span>k8s-app<span class="o">=</span>kube-dns<span class="w"> </span>--tail<span class="o">=</span><span class="m">20</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="id4">
+<h2>分层判定<a class="headerlink" href="#id4" title="链接到此标题。"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 37.0%" />
+<col style="width: 37.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>层级</p></th>
+<th class="head"><p>通过标准</p></th>
+<th class="head"><p>失败时的排查方向</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pod 直连</p></td>
+<td><p>ping 通且丢包 0</p></td>
+<td><p>CNI 插件状态、VXLAN/IPIP 隧道、节点防火墙</p></td>
+</tr>
+<tr class="row-odd"><td><p>Service 转发</p></td>
+<td><p>wget 返回 ok</p></td>
+<td><p>iptables/IPVS 规则、endpoints 是否为空</p></td>
+</tr>
+<tr class="row-even"><td><p>DNS 解析</p></td>
+<td><p>返回 ClusterIP</p></td>
+<td><p>CoreDNS 副本、上游转发、NodeLocal DNSCache</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="endpoints">
+<h2>Endpoints 为空快速定位<a class="headerlink" href="#endpoints" title="链接到此标题。"></a></h2>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Service 通、Pod 直连通，但业务报连接拒绝，多半是 Selector 匹配不到 Pod
+或就绪探针失败导致 endpoints 为空。</p>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>endpoints<span class="w"> </span>&lt;svc-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span><span class="s1">&#39;&lt;selector-from-svc&gt;&#39;</span><span class="w"> </span>-o<span class="w"> </span>wide
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h2>清理测试资源<a class="headerlink" href="#id5" title="链接到此标题。"></a></h2>
+<p>巡检结束后删除测试 Pod，避免残留干扰镜像安全扫描：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>net-check<span class="w"> </span>net-check2<span class="w"> </span>--force<span class="w"> </span>--grace-period<span class="o">=</span><span class="m">0</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+        <a href="etcd-check.html" class="btn btn-neutral float-left" title="etcd 集群健康检查" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="security-check.html" class="btn btn-neutral float-right" title="安全合规检查" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2026, CaiJianfeng。
+      <span class="lastupdated">最后更新于 2026-12-09.
+      </span></p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

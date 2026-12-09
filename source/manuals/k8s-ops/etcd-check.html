@@ -1,0 +1,257 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>etcd 集群健康检查 &mdash; Kubernetes 集群运维操作手册 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://pozicaiman.github.io/manuals/k8s-ops/etcd-check.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=86952a2f"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=540d3cec"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="集群网络连通性检查" href="network-check.html" />
+    <link rel="prev" title="证书到期检查" href="cert-check.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Kubernetes 集群运维操作手册
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="inspection.html">日常巡检</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id2">巡检目标</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id3">巡检项与判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id4">快速巡检脚本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id5">巡检记录</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cert-check.html">证书到期检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id3">前置条件</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id4">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id5">判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id6">证书续期</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id7">常见问题</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">etcd 集群健康检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#id1">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id2">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id3">判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#db">DB 超限处置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">备份验证</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="network-check.html">集群网络连通性检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id3">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id4">分层判定</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#endpoints">Endpoints 为空快速定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id5">清理测试资源</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="security-check.html">安全合规检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id3">容器运行时安全</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id4">镜像与镜像源</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#rbac">RBAC 最小权限</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id5">网络暴露面</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id6">整改闭环</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="incident.html">常见故障处置</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="incident.html#pod-pending">Pod 一直 Pending</a></li>
+<li class="toctree-l2"><a class="reference internal" href="incident.html#pod">Pod 频繁重启</a></li>
+<li class="toctree-l2"><a class="reference internal" href="incident.html#id2">回滚变更</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Kubernetes 集群运维操作手册</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">etcd 集群健康检查</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="etcd">
+<h1>etcd 集群健康检查<a class="headerlink" href="#etcd" title="链接到此标题。"></a></h1>
+<section id="id1">
+<h2>检查目的<a class="headerlink" href="#id1" title="链接到此标题。"></a></h2>
+<p>etcd 存储集群全部状态数据，响应变慢或磁盘告警会直接拖垮 apiserver。本检查项
+关注成员健康、读写延迟、告警与容量水位。</p>
+</section>
+<section id="id2">
+<h2>检查步骤<a class="headerlink" href="#id2" title="链接到此标题。"></a></h2>
+<ol class="arabic">
+<li><p>确认 etcd Pod 全部运行：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>-l<span class="w"> </span><span class="nv">component</span><span class="o">=</span>etcd<span class="w"> </span>-o<span class="w"> </span>wide
+</pre></div>
+</div>
+</li>
+<li><p>进入 etcd 容器检查成员列表与端点健康：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">ETCDCTL_API</span><span class="o">=</span><span class="m">3</span><span class="w"> </span>etcdctl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--endpoints<span class="o">=</span>https://127.0.0.1:2379<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cacert<span class="o">=</span>/etc/kubernetes/pki/etcd/ca.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cert<span class="o">=</span>/etc/kubernetes/pki/etcd/server.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--key<span class="o">=</span>/etc/kubernetes/pki/etcd/server.key<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>endpoint<span class="w"> </span>health
+</pre></div>
+</div>
+</li>
+<li><p>检查成员间同步状态与告警：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>etcdctl<span class="w"> </span>endpoint<span class="w"> </span>status<span class="w"> </span>--cluster<span class="w"> </span>-w<span class="w"> </span>table
+etcdctl<span class="w"> </span>alarm<span class="w"> </span>list
+</pre></div>
+</div>
+</li>
+<li><p>检查压缩水位与 DB 大小：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>etcdctl<span class="w"> </span>endpoint<span class="w"> </span>status<span class="w"> </span>-w<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import json,sys; [print(r[&#39;status&#39;][&#39;dbSizeInUse&#39;]/1024/1024, &#39;MiB, revision:&#39;, r[&#39;header&#39;][&#39;revision&#39;]) for r in json.load(sys.stdin)]&quot;</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="id3">
+<h2>判定标准<a class="headerlink" href="#id3" title="链接到此标题。"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 32.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>检查项</p></th>
+<th class="head"><p>判定标准</p></th>
+<th class="head"><p>异常处理</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>端点健康</p></td>
+<td><p>全部成员 <code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td><p>单成员异常先查磁盘 IO 与网络，再查 raft 日志</p></td>
+</tr>
+<tr class="row-odd"><td><p>DB 大小</p></td>
+<td><p>低于配额 8 GiB 的 70%</p></td>
+<td><p>超限前执行压缩 + 碎片整理</p></td>
+</tr>
+<tr class="row-even"><td><p>alarm</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alarm</span> <span class="pre">list</span></code> 为空</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NOSPACE</span></code> 告警见下方处置</p></td>
+</tr>
+<tr class="row-odd"><td><p>一致性索引</p></td>
+<td><p>各成员 raft index 差值小</p></td>
+<td><p>持续落后成员逐出后重新加入</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="db">
+<h2>DB 超限处置<a class="headerlink" href="#db" title="链接到此标题。"></a></h2>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>碎片整理期间 etcd 会短暂卡顿，逐成员执行，确认集群健康后再处理下一台。</p>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. 压缩历史（保留最近 5 个修订版本窗口）</span>
+etcdctl<span class="w"> </span>compact<span class="w"> </span><span class="k">$(</span>etcdctl<span class="w"> </span>endpoint<span class="w"> </span>status<span class="w"> </span>-w<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import json,sys; print(json.load(sys.stdin)[0][&#39;header&#39;][&#39;revision&#39;])&quot;</span><span class="k">)</span>
+
+<span class="c1"># 2. 逐成员整理碎片</span>
+etcdctl<span class="w"> </span>defrag<span class="w"> </span>--cluster
+
+<span class="c1"># 3. 解除告警</span>
+etcdctl<span class="w"> </span>alarm<span class="w"> </span>disarm
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h2>备份验证<a class="headerlink" href="#id4" title="链接到此标题。"></a></h2>
+<p>每日巡检同时验证快照任务是否成功，且快照可恢复：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 检查最新快照时间</span>
+ls<span class="w"> </span>-lt<span class="w"> </span>/var/backups/etcd/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
+
+<span class="c1"># 用快照做一致性校验（不落库）</span>
+<span class="nv">ETCDCTL_API</span><span class="o">=</span><span class="m">3</span><span class="w"> </span>etcdctl<span class="w"> </span>snapshot<span class="w"> </span>status<span class="w"> </span>/var/backups/etcd/snapshot.db<span class="w"> </span>-w<span class="w"> </span>table
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+        <a href="cert-check.html" class="btn btn-neutral float-left" title="证书到期检查" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="network-check.html" class="btn btn-neutral float-right" title="集群网络连通性检查" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2026, CaiJianfeng。
+      <span class="lastupdated">最后更新于 2026-12-09.
+      </span></p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,266 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安全合规检查 &mdash; Kubernetes 集群运维操作手册 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://pozicaiman.github.io/manuals/k8s-ops/security-check.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=86952a2f"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=540d3cec"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="常见故障处置" href="incident.html" />
+    <link rel="prev" title="集群网络连通性检查" href="network-check.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Kubernetes 集群运维操作手册
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="inspection.html">日常巡检</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id2">巡检目标</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id3">巡检项与判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id4">快速巡检脚本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id5">巡检记录</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cert-check.html">证书到期检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id3">前置条件</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id4">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id5">判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id6">证书续期</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id7">常见问题</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="etcd-check.html">etcd 集群健康检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id1">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id2">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id3">判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#db">DB 超限处置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id4">备份验证</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="network-check.html">集群网络连通性检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id3">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id4">分层判定</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#endpoints">Endpoints 为空快速定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id5">清理测试资源</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">安全合规检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id3">容器运行时安全</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">镜像与镜像源</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#rbac">RBAC 最小权限</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">网络暴露面</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id6">整改闭环</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="incident.html">常见故障处置</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="incident.html#pod-pending">Pod 一直 Pending</a></li>
+<li class="toctree-l2"><a class="reference internal" href="incident.html#pod">Pod 频繁重启</a></li>
+<li class="toctree-l2"><a class="reference internal" href="incident.html#id2">回滚变更</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Kubernetes 集群运维操作手册</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">安全合规检查</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>安全合规检查<a class="headerlink" href="#id1" title="链接到此标题。"></a></h1>
+<section id="id2">
+<h2>检查目的<a class="headerlink" href="#id2" title="链接到此标题。"></a></h2>
+<p>定期确认集群没有偏离安全基线：不存在裸跑特权容器、越权 RBAC 绑定、
+过期镜像与暴露的危险端口。本页命令无需额外安装组件，适合纳入周检。</p>
+</section>
+<section id="id3">
+<h2>容器运行时安全<a class="headerlink" href="#id3" title="链接到此标题。"></a></h2>
+<ol class="arabic">
+<li><p>扫描特权与敏感挂载的 Pod：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;</span>
+<span class="s2">import json,sys</span>
+<span class="s2">for p in json.load(sys.stdin)[&#39;items&#39;]:</span>
+<span class="s2">    for c in p[&#39;spec&#39;].get(&#39;containers&#39;, []):</span>
+<span class="s2">        sc = c.get(&#39;securityContext&#39;, {})</span>
+<span class="s2">        risky = sc.get(&#39;privileged&#39;) or sc.get(&#39;allowPrivilegeEscalation&#39;) is not False</span>
+<span class="s2">        hostpath = any(v.get(&#39;hostPath&#39;) for v in p[&#39;spec&#39;].get(&#39;volumes&#39;, []))</span>
+<span class="s2">        if risky or hostpath:</span>
+<span class="s2">            print(p[&#39;metadata&#39;][&#39;namespace&#39;], p[&#39;metadata&#39;][&#39;name&#39;], c[&#39;name&#39;])</span>
+<span class="s2">&quot;</span>
+</pre></div>
+</div>
+</li>
+<li><p>确认异常结果都是受控白名单（监控 agent、CNI、设备插件等）。</p></li>
+</ol>
+</section>
+<section id="id4">
+<h2>镜像与镜像源<a class="headerlink" href="#id4" title="链接到此标题。"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>检查项</p></th>
+<th class="head"><p>执行方式</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>非信任镜像源</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">pods</span> <span class="pre">-A</span> <span class="pre">-o</span> <span class="pre">jsonpath='{range</span> <span class="pre">.items[*]}{.spec.containers[*].image}{\&quot;\\n\&quot;}{end}''</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">-v</span> <span class="pre">&lt;内部</span> <span class="pre">registry</span> <span class="pre">域名&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>使用 latest 标签</p></td>
+<td><p>上述输出追加 <code class="docutils literal notranslate"><span class="pre">|</span> <span class="pre">grep</span> <span class="pre">-E</span> <span class="pre">':latest$|:[^/]*$'</span></code> 逐条确认</p></td>
+</tr>
+<tr class="row-even"><td><p>镜像漏洞扫描</p></td>
+<td><p>周期任务调用 trivy/grype 扫描 registry，高危镜像阻断发布</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rbac">
+<h2>RBAC 最小权限<a class="headerlink" href="#rbac" title="链接到此标题。"></a></h2>
+<ol class="arabic">
+<li><p>列出集群角色绑定中的异常主体：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>clusterrolebindings<span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;</span>
+<span class="s2">import json,sys</span>
+<span class="s2">for b in json.load(sys.stdin)[&#39;items&#39;]:</span>
+<span class="s2">    for s in b.get(&#39;subjects&#39;, []):</span>
+<span class="s2">        if s.get(&#39;kind&#39;) in (&#39;User&#39;,&#39;Group&#39;) and s.get(&#39;name&#39;) == &#39;system:anonymous&#39;:</span>
+<span class="s2">            print(&#39;匿名绑定:&#39;, b[&#39;metadata&#39;][&#39;name&#39;])</span>
+<span class="s2">&quot;</span>
+</pre></div>
+</div>
+</li>
+<li><p>检查是否残留 <code class="docutils literal notranslate"><span class="pre">cluster-admin</span></code> 的过度授权：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>clusterrolebindings<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">&#39;{range .items[?(@.roleRef.name==\&quot;cluster-admin\&quot;)]}{.metadata.name}{\&quot;\\n\&quot;}{end}&#39;</span>
+</pre></div>
+</div>
+</li>
+<li><p>匿名访问必须关闭：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># apiserver 启动参数中 anonymous-auth 应为 true（认证入口）但</span>
+<span class="c1"># system:anonymous 不应绑定任何写权限角色</span>
+kubectl<span class="w"> </span>get<span class="w"> </span>clusterrolebinding<span class="w"> </span>system:anonymous<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">&#39;{.roleRef}&#39;</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="id5">
+<h2>网络暴露面<a class="headerlink" href="#id5" title="链接到此标题。"></a></h2>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p><code class="docutils literal notranslate"><span class="pre">hostPort</span></code>、<code class="docutils literal notranslate"><span class="pre">hostNetwork</span></code> 与 NodePort 会绕过 NetworkPolicy 的部分约束，
+周检中必须核对清单与变更记录一致。</p>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># hostNetwork / hostPort 清单</span>
+kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;</span>
+<span class="s2">import json,sys</span>
+<span class="s2">for p in json.load(sys.stdin)[&#39;items&#39;]:</span>
+<span class="s2">    hn = p[&#39;spec&#39;].get(&#39;hostNetwork&#39;)</span>
+<span class="s2">    hp = [(c[&#39;name&#39;], [port.get(&#39;hostPort&#39;) for port in c.get(&#39;ports&#39;,[]) if port.get(&#39;hostPort&#39;)]) for c in p[&#39;spec&#39;].get(&#39;containers&#39;,[])]</span>
+<span class="s2">    if hn or any(x[1] for x in hp):</span>
+<span class="s2">        print(p[&#39;metadata&#39;][&#39;namespace&#39;], p[&#39;metadata&#39;][&#39;name&#39;], &#39;hostNetwork:&#39;, bool(hn), hp)</span>
+<span class="s2">&quot;</span>
+
+<span class="c1"># 危险 NodePort 段（如 etcd 2379、kubelet 10250 被误发布）</span>
+kubectl<span class="w"> </span>get<span class="w"> </span>svc<span class="w"> </span>-A<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">&#39;{range .items[*]}{.metadata.namespace}/{.metadata.name} {.spec.type} {.spec.ports[*].nodePort}{\&quot;\\n\&quot;}{end}&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;2379|10250|10252&#39;</span>
+</pre></div>
+</div>
+</section>
+<section id="id6">
+<h2>整改闭环<a class="headerlink" href="#id6" title="链接到此标题。"></a></h2>
+<ol class="arabic simple">
+<li><p>巡检发现项登记到安全台账，标注风险等级与责任团队。</p></li>
+<li><p>高危项（匿名绑定、过期镜像）24 小时内整改；中危项排期至下个迭代。</p></li>
+<li><p>白名单项每季度复核一次，已下线的组件及时摘除。</p></li>
+</ol>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+        <a href="network-check.html" class="btn btn-neutral float-left" title="集群网络连通性检查" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="incident.html" class="btn btn-neutral float-right" title="常见故障处置" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2026, CaiJianfeng。
+      <span class="lastupdated">最后更新于 2026-12-09.
+      </span></p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

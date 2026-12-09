@@ -21,6 +21,9 @@ menu:
   list-alt:
     text: 专栏
     url: /series
+  book:
+    text: 手册
+    url: /manuals
   github:
     url: https://github.com/pozicaiman
     target: _blank

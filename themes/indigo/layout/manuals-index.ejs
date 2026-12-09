@@ -1,0 +1,47 @@
+<%- partial('_partial/header', {
+    title: page.title,
+    hdClass: 'page-header'
+}) %>
+
+<%
+// 手册总览：只展示手册目录（自动发现自 source/manuals/*/index.html），
+// 不展示具体章节文档；点击卡片进入 /manuals/<topic>/ 内容页
+var manuals = typeof manuals !== 'undefined' ? manuals : [];
+%>
+
+<div class="container body-wrap manuals-index-page">
+
+  <% if (manuals.length > 0) { %>
+
+    <div class="manuals-grid">
+      <% manuals.forEach(function(m){ %>
+        <a class="manual-card" href="<%- m.path %>">
+          <div class="manual-card-head">
+            <i class="icon icon-book manual-card-icon"></i>
+            <h3 class="manual-card-title"><%= m.title %></h3>
+          </div>
+          <% if (m.description) { %>
+            <p class="manual-card-desc"><%= m.description %></p>
+          <% } %>
+          <div class="manual-card-meta">
+            <span class="manual-card-topic"><i class="icon icon-folder-open"></i> <%= m.topic %></span>
+            <% if (m.updated) { %>
+              <span class="manual-card-date"><i class="icon icon-calendar"></i> <%= m.updated %></span>
+            <% } %>
+            <span class="manual-card-enter">阅读手册 <i class="icon icon-angle-right"></i></span>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+
+  <% } else { %>
+
+    <div class="manuals-empty">
+      <h3>暂无操作手册</h3>
+      <p>在 <code>source/manuals/&lt;专题名&gt;/_src/</code> 下创建 Sphinx 工程，</p>
+      <p>运行 <code>python tools/build_manuals.py</code> 构建后，这里会自动列出手册。</p>
+    </div>
+
+  <% } %>
+
+</div>

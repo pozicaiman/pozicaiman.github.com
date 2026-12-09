@@ -1,0 +1,234 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>常见故障处置 &mdash; Kubernetes 集群运维操作手册 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://pozicaiman.github.io/manuals/k8s-ops/incident.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=86952a2f"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=540d3cec"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="prev" title="安全合规检查" href="security-check.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Kubernetes 集群运维操作手册
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="inspection.html">日常巡检</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id2">巡检目标</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id3">巡检项与判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id4">快速巡检脚本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspection.html#id5">巡检记录</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cert-check.html">证书到期检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id3">前置条件</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id4">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id5">判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id6">证书续期</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cert-check.html#id7">常见问题</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="etcd-check.html">etcd 集群健康检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id1">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id2">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id3">判定标准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#db">DB 超限处置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="etcd-check.html#id4">备份验证</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="network-check.html">集群网络连通性检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id3">检查步骤</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id4">分层判定</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#endpoints">Endpoints 为空快速定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network-check.html#id5">清理测试资源</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="security-check.html">安全合规检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id2">检查目的</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id3">容器运行时安全</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id4">镜像与镜像源</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#rbac">RBAC 最小权限</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id5">网络暴露面</a></li>
+<li class="toctree-l2"><a class="reference internal" href="security-check.html#id6">整改闭环</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">常见故障处置</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pod-pending">Pod 一直 Pending</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pod">Pod 频繁重启</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id2">回滚变更</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Kubernetes 集群运维操作手册</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">常见故障处置</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>常见故障处置<a class="headerlink" href="#id1" title="链接到此标题。"></a></h1>
+<section id="pod-pending">
+<h2>Pod 一直 Pending<a class="headerlink" href="#pod-pending" title="链接到此标题。"></a></h2>
+<p><strong>现象</strong>：Pod 处于 <code class="docutils literal notranslate"><span class="pre">Pending</span></code>，<code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">describe</span> <span class="pre">pod</span></code> 的 Events 中出现
+<code class="docutils literal notranslate"><span class="pre">Insufficient</span> <span class="pre">cpu</span></code>、<code class="docutils literal notranslate"><span class="pre">node(s)</span> <span class="pre">had</span> <span class="pre">taint</span></code> 或 <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">nodes</span> <span class="pre">available</span></code>。</p>
+<p><strong>处置步骤</strong>：</p>
+<ol class="arabic">
+<li><p>查看调度失败原因：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">&#39;/Events/,$p&#39;</span>
+</pre></div>
+</div>
+</li>
+<li><p>核对资源请求与节点可分配资源：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">&#39;/Allocated resources/,$p&#39;</span>
+</pre></div>
+</div>
+</li>
+<li><p>按原因处理：</p>
+<ul class="simple">
+<li><p>资源不足：扩容节点或下调 <code class="docutils literal notranslate"><span class="pre">requests</span></code></p></li>
+<li><p>污点排斥：确认是否需要为该工作负载添加 <code class="docutils literal notranslate"><span class="pre">tolerations</span></code></p></li>
+<li><p>亲和性冲突：检查 <code class="docutils literal notranslate"><span class="pre">nodeSelector</span></code> / <code class="docutils literal notranslate"><span class="pre">affinity</span></code> 配置</p></li>
+</ul>
+</li>
+</ol>
+</section>
+<section id="pod">
+<h2>Pod 频繁重启<a class="headerlink" href="#pod" title="链接到此标题。"></a></h2>
+<p><strong>现象</strong>：<code class="docutils literal notranslate"><span class="pre">RESTARTS</span></code> 持续增长，状态在 <code class="docutils literal notranslate"><span class="pre">Running</span></code> 与 <code class="docutils literal notranslate"><span class="pre">CrashLoopBackOff</span></code> 之间切换。</p>
+<p><strong>处置步骤</strong>：</p>
+<ol class="arabic">
+<li><p>查看上一次容器退出原因：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--previous
+</pre></div>
+</div>
+</li>
+<li><p>查看退出码与探针配置：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">&#39;{.status.containerStatuses[*].lastState}&#39;</span>
+</pre></div>
+</div>
+</li>
+<li><p>常见原因与处理：</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>原因</p></th>
+<th class="head"><p>处理</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>应用启动即退出</p></td>
+<td><p>检查配置、依赖服务连通性</p></td>
+</tr>
+<tr class="row-odd"><td><p>存活探针过严</p></td>
+<td><p>放宽 <code class="docutils literal notranslate"><span class="pre">initialDelaySeconds</span></code> / <code class="docutils literal notranslate"><span class="pre">failureThreshold</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>OOMKilled</p></td>
+<td><p>提高内存 <code class="docutils literal notranslate"><span class="pre">limits</span></code> 或排查内存泄漏</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ol>
+</section>
+<section id="id2">
+<h2>回滚变更<a class="headerlink" href="#id2" title="链接到此标题。"></a></h2>
+<p>变更引发故障时，优先回滚到上一个可用版本：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>rollout<span class="w"> </span>undo<span class="w"> </span>deployment/&lt;name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/&lt;name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>回滚前确认数据库等有状态依赖是否存在不可逆变更，避免回滚后数据不兼容。</p>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+        <a href="security-check.html" class="btn btn-neutral float-left" title="安全合规检查" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2026, CaiJianfeng。
+      <span class="lastupdated">最后更新于 2026-12-09.
+      </span></p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

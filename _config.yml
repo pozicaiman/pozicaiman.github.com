@@ -30,7 +30,9 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
-
+  # 独立操作手册目录：Sphinx 产物原样复制，不参与 Hexo 渲染
+  # manuals/index.md 为 Hexo 总览页，仍需正常渲染，故只匹配专题子目录
+  - 'manuals/*/**'
 # Writing
 new_post_name: :title.md # File name of new posts
 default_layout: post
@@ -92,7 +94,11 @@ pagination_dir: page
 ## include:/exclude: options only apply to the 'source/' folder
 include:
   - .nojekyll
+  # Sphinx 主题产物含 _static 等下划线目录，默认被视为隐藏文件，需放行复制
+  - 'manuals/**'
 exclude:
+  # 不发布 Sphinx 工程源文件，仅发布构建产物
+  - 'manuals/**/_src/**'
 ignore:
 
 # Extensions
