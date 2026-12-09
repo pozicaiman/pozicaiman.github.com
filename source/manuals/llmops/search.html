@@ -1,0 +1,196 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="./">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搜索 &mdash; llmops 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://pozicaiman.github.io/manuals/llmops/search.html" />
+    
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=86952a2f"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=540d3cec"></script>
+      <script src="_static/image-loader.js?v=ff81477e"></script>
+    <script src="_static/js/theme.js"></script>
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="#" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            llmops
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="#" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="llmops.html"><strong>大模型部署常用工具和命令汇总</strong></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id2"><strong>一、大模型部署技术全景</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#llm-deployment-stack"><strong>LLM Deployment Stack</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id3"><strong>二、常用工具分类</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#gpu"><strong>三、GPU 环境检查与基础命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#nvidia-gpu"><strong>3.1 NVIDIA GPU 检查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#cuda"><strong>3.2 CUDA 环境检查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#nvidia-container-toolkit"><strong>3.3 NVIDIA Container Toolkit</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id4"><strong>四、模型下载与管理工具</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#hugging-face-cli"><strong>4.1 Hugging Face CLI</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#modelscope"><strong>4.2 ModelScope</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#ollama"><strong>4.3 Ollama 模型管理</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id6"><strong>4.4 模型文件格式</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id7"><strong>五、主流模型推理框架命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#vllm-gpu"><strong>5.1 vLLM —— 企业级 GPU 推理首选之一</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#sglang"><strong>5.2 SGLang —— 高性能推理</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#llama-cpp-gguf"><strong>5.3 llama.cpp —— 轻量化与 GGUF 推理</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#tensorrt-llm-nvidia"><strong>5.4 TensorRT-LLM —— NVIDIA 推理优化</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id9"><strong>5.5 其他框架</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#docker-docker-compose"><strong>六、Docker / Docker Compose 部署命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#docker"><strong>6.1 Docker 常用命令</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#docker-compose"><strong>6.2 Docker Compose 部署示例</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#kubernetes"><strong>七、Kubernetes 大模型部署</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id11"><strong>7.1 GPU 节点检查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#gpu-pod"><strong>7.2 GPU 测试 Pod</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#vllm-deployment"><strong>7.3 vLLM Deployment</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id12"><strong>八、大模型性能监控与诊断</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id13"><strong>8.1 GPU 监控</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#vllm"><strong>8.2 vLLM 性能指标</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id15"><strong>8.3 核心性能指标</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id16"><strong>九、大模型常见故障排查命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#oom"><strong>9.1 OOM 排查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#nccl"><strong>9.2 NCCL 多卡通信排查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id17"><strong>9.3 服务端口和网络排查</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id18"><strong>十、模型压测与性能基准测试</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#vllm-benchmark"><strong>10.1 vLLM 自带 Benchmark</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id19"><strong>10.2 常用压测工具</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id20"><strong>十一、模型量化与微调工具</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#bitsandbytes"><strong>11.1 bitsandbytes</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#gptq-awq"><strong>11.2 GPTQ / AWQ</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#llama-factory"><strong>11.3 LLaMA-Factory</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#api"><strong>十二、模型 API 网关与应用接入</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#litellm"><strong>12.1 LiteLLM</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#open-webui"><strong>12.2 Open WebUI</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#dify"><strong>12.3 Dify</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id21"><strong>十三、常用工具安装速查表</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id22"><strong>十四、建议重点掌握的工具优先级</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id23"><strong>大模型部署技能学习路线</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id24"><strong>十五、官方文档与项目仓库</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id36"><strong>十六、推荐进一步整理成企业级命令手册</strong></a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">llmops</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">搜索</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <noscript>
+  <div id="fallback" class="admonition warning">
+    <p class="last">
+      请启用 JavaScript 以便使用搜索功能
+    </p>
+  </div>
+  </noscript>
+
+  
+  <div id="search-results">
+  
+  </div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2026, CaiJianfeng。
+      <span class="lastupdated">最后更新于 2026-12-09.
+      </span></p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+  <script>
+    jQuery(function() { Search.loadIndex("searchindex.js"); });
+  </script>
+  
+  <script id="searchindexloader"></script>
+   
+
+
+</body>
+</html>

@@ -16,7 +16,9 @@
 """
 
 import argparse
+import hashlib
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -241,6 +243,13 @@ def anchor_slug(s):
     return re.sub(r'[\s]+', '-', s.strip().lower())
 
 
+def split_md_row(line):
+    """拆分 GFM 表格行：只按未转义的 | 分列，\\| 还原为字面竖线。"""
+    body = line.strip().strip('|')
+    cells = re.split(r'(?<!\\)\|', body)
+    return [c.replace('\\|', '|').strip() for c in cells]
+
+
 def resolve_image_path(md_path: Path, src: str):
     if src.startswith('/'):
         return SOURCE_DIR / src.lstrip('/')
@@ -269,8 +278,8 @@ def collect_headings(text):
     return out
 
 
-def inline_to_rst(s, docname, anchor_map, md_path, images, issues, line_no):
-    """行内元素转换：图片占位、链接、代码片段、强调。"""
+def inline_to_rst(s, docname, anchor_map, md_path, topic_src, images, issues, line_no):
+    """行内元素转换：图片（外部/本地均支持行内渲染）、链接、代码片段、强调。"""
     # 代码片段先摘出，避免其中的链接语法被误转换
     spans = []
     def _stash(m):
@@ -279,13 +288,21 @@ def inline_to_rst(s, docname, anchor_map, md_path, images, issues, line_no):
         return '\x00%d\x00' % (len(spans) - 1)
     s = CODE_SPAN_RE.sub(_stash, s)
 
+    def _register_subst(alt, src):
+        """注册行内图片 substitution，文档末尾统一定义。"""
+        lst = images.setdefault('_subst__' + docname, [])
+        name = 'img%d' % len(lst)
+        lst.append((name, alt, src))
+        return '|%s|' % name
+
     def _image(m):
         alt, src = m.group(1), m.group(2)
         if src.startswith(('http://', 'https://')):
-            return '*[%s](%s)*' % (alt or '图片', src)
-        issues.append(Issue('WARN', 0, '与文字混排的本地图片 %s 已降级为图片说明文字' % src,
-                            '将图片独立成段（前后空行），转换后才能完整嵌入'))
-        return alt or '*图*'
+            return _register_subst(alt or '图片', src)
+        rst_path = copy_image(md_path, src, topic_src, images, issues)
+        if not rst_path:
+            return alt or '*图*'
+        return _register_subst(alt or '', rst_path)
 
     s = IMAGE_RE.sub(_image, s)
 
@@ -382,7 +399,7 @@ def md_to_rst(md_path: Path, docname: str, anchor_map, topic_src: Path, images: 
 
     def flush_para():
         if pending_para:
-            body = [inline_to_rst(p, docname, anchor_map, md_path, images, issues, 0)
+            body = [inline_to_rst(p, docname, anchor_map, md_path, topic_src, images, issues, 0)
                     for p in pending_para]
             # 独立成段的图片 → image 指令
             imgs = list(IMAGE_RE.finditer(' '.join(pending_para)))
@@ -432,7 +449,7 @@ def md_to_rst(md_path: Path, docname: str, anchor_map, topic_src: Path, images: 
             out.append('   :header-rows: 1')
             out.append('')
             for r in table_rows:
-                r = [inline_to_rst(c.strip(), docname, anchor_map, md_path, images, issues, 0) for c in r]
+                r = [inline_to_rst(c.strip(), docname, anchor_map, md_path, topic_src, images, issues, 0) for c in r]
                 r += [''] * (cols - len(r))
                 out.append('   * - ' + r[0])
                 for c in r[1:]:
@@ -461,7 +478,7 @@ def md_to_rst(md_path: Path, docname: str, anchor_map, topic_src: Path, images: 
             if line.strip().startswith('|'):
                 if TABLE_SEP_RE.match(line):
                     continue  # 分隔行
-                table_rows.append([c for c in line.strip().strip('|').split('|')])
+                table_rows.append(split_md_row(line))
                 continue
             flush_table()
 
@@ -471,7 +488,7 @@ def md_to_rst(md_path: Path, docname: str, anchor_map, topic_src: Path, images: 
             flush_table()
             ensure_blank()
             level = min(len(m.group(1)), 6)
-            title = inline_to_rst(m.group(2).strip(), docname, anchor_map, md_path, images, issues, line_no)
+            title = inline_to_rst(m.group(2).strip(), docname, anchor_map, md_path, topic_src, images, issues, line_no)
             out.append(title)
             out.append(SECTION_CHARS[level - 1] * max(len(title) * 2, 4))
             out.append('')
@@ -505,7 +522,7 @@ def md_to_rst(md_path: Path, docname: str, anchor_map, topic_src: Path, images: 
                 box = '\u2611' if task.group(1).lower() == 'x' else '\u2610'
                 content = box + ' ' + task.group(2)
             pad = '  ' * (level - 1)
-            out.append(pad + marker + inline_to_rst(content, docname, anchor_map, md_path, images, issues, line_no))
+            out.append(pad + marker + inline_to_rst(content, docname, anchor_map, md_path, topic_src, images, issues, line_no))
             continue
 
         if qm:
@@ -513,7 +530,7 @@ def md_to_rst(md_path: Path, docname: str, anchor_map, topic_src: Path, images: 
             ensure_blank()
             last_list_kind = None
             depth = qm.group(1).count('>')
-            content = inline_to_rst(qm.group(2).strip(), docname, anchor_map, md_path, images, issues, line_no)
+            content = inline_to_rst(qm.group(2).strip(), docname, anchor_map, md_path, topic_src, images, issues, line_no)
             out.append(' ' * (4 * depth) + content)
             out.append('')
             continue
@@ -522,7 +539,7 @@ def md_to_rst(md_path: Path, docname: str, anchor_map, topic_src: Path, images: 
         if stripped.startswith('|') and stripped.endswith('|'):
             flush_para()
             in_table = True
-            table_rows.append([c for c in stripped.strip('|').split('|')])
+            table_rows.append(split_md_row(stripped))
             continue
 
         if not stripped:
@@ -538,6 +555,16 @@ def md_to_rst(md_path: Path, docname: str, anchor_map, topic_src: Path, images: 
     flush_para()
     flush_table()
     flush_code()
+
+    # 文档末尾统一输出行内图片的 substitution 定义
+    substs = images.pop('_subst__' + docname, [])
+    if substs:
+        out.append('')
+        for name, alt, src in substs:
+            out.append('.. |%s| image:: %s' % (name, src))
+            if alt:
+                out.append('   :alt: %s' % alt)
+            out.append('')
     return '\n'.join(out).rstrip() + '\n'
 
 
@@ -593,7 +620,11 @@ html_theme_options = {{
     'titles_only': False,
 }}
 
-html_static_path = []
+# 共享静态资源（图片加载器等）位于仓库 tools/sphinx_assets/，
+# 不能放 _src/_static/：构建输出目录与 _src 同级，Sphinx 拒绝从输出目录内的
+# static 路径拷贝（WARNING: html_static_path entry inside output directory）
+html_static_path = ['../../../../tools/sphinx_assets']
+html_js_files = ['image-loader.js']
 html_copy_source = False
 html_show_sourcelink = False
 html_last_updated_fmt = '%Y-%m-%d'

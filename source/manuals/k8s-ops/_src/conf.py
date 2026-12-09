@@ -22,7 +22,8 @@ html_theme_options = {
     'titles_only': False,
 }
 
-html_static_path = []
+html_static_path = ['../../../../tools/sphinx_assets']
+html_js_files = ['image-loader.js']
 html_copy_source = False
 html_show_sourcelink = False
 html_last_updated_fmt = '%Y-%m-%d'

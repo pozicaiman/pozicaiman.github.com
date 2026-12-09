@@ -1,0 +1,276 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>网关与路由巡检 &mdash; llmops 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://pozicaiman.github.io/manuals/llmops/llmops-gateway-check.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=86952a2f"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=540d3cec"></script>
+      <script src="_static/image-loader.js?v=ff81477e"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            llmops
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="llmops.html"><strong>大模型部署常用工具和命令汇总</strong></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id2"><strong>一、大模型部署技术全景</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#llm-deployment-stack"><strong>LLM Deployment Stack</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id3"><strong>二、常用工具分类</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#gpu"><strong>三、GPU 环境检查与基础命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#nvidia-gpu"><strong>3.1 NVIDIA GPU 检查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#cuda"><strong>3.2 CUDA 环境检查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#nvidia-container-toolkit"><strong>3.3 NVIDIA Container Toolkit</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id4"><strong>四、模型下载与管理工具</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#hugging-face-cli"><strong>4.1 Hugging Face CLI</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#modelscope"><strong>4.2 ModelScope</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#ollama"><strong>4.3 Ollama 模型管理</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id6"><strong>4.4 模型文件格式</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id7"><strong>五、主流模型推理框架命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#vllm-gpu"><strong>5.1 vLLM —— 企业级 GPU 推理首选之一</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#sglang"><strong>5.2 SGLang —— 高性能推理</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#llama-cpp-gguf"><strong>5.3 llama.cpp —— 轻量化与 GGUF 推理</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#tensorrt-llm-nvidia"><strong>5.4 TensorRT-LLM —— NVIDIA 推理优化</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id9"><strong>5.5 其他框架</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#docker-docker-compose"><strong>六、Docker / Docker Compose 部署命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#docker"><strong>6.1 Docker 常用命令</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#docker-compose"><strong>6.2 Docker Compose 部署示例</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#kubernetes"><strong>七、Kubernetes 大模型部署</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id11"><strong>7.1 GPU 节点检查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#gpu-pod"><strong>7.2 GPU 测试 Pod</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#vllm-deployment"><strong>7.3 vLLM Deployment</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id12"><strong>八、大模型性能监控与诊断</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id13"><strong>8.1 GPU 监控</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#vllm"><strong>8.2 vLLM 性能指标</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id15"><strong>8.3 核心性能指标</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id16"><strong>九、大模型常见故障排查命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#oom"><strong>9.1 OOM 排查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#nccl"><strong>9.2 NCCL 多卡通信排查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id17"><strong>9.3 服务端口和网络排查</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id18"><strong>十、模型压测与性能基准测试</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#vllm-benchmark"><strong>10.1 vLLM 自带 Benchmark</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#id19"><strong>10.2 常用压测工具</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id20"><strong>十一、模型量化与微调工具</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#bitsandbytes"><strong>11.1 bitsandbytes</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#gptq-awq"><strong>11.2 GPTQ / AWQ</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#llama-factory"><strong>11.3 LLaMA-Factory</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#api"><strong>十二、模型 API 网关与应用接入</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#litellm"><strong>12.1 LiteLLM</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#open-webui"><strong>12.2 Open WebUI</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="llmops.html#dify"><strong>12.3 Dify</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id21"><strong>十三、常用工具安装速查表</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id22"><strong>十四、建议重点掌握的工具优先级</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id23"><strong>大模型部署技能学习路线</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id24"><strong>十五、官方文档与项目仓库</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="llmops.html#id36"><strong>十六、推荐进一步整理成企业级命令手册</strong></a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">llmops</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">网关与路由巡检</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>网关与路由巡检<a class="headerlink" href="#id1" title="链接到此标题。"></a></h1>
+<section id="id2">
+<h2>检查目的<a class="headerlink" href="#id2" title="链接到此标题。"></a></h2>
+<p>LiteLLM 网关承载统一路由、限流、故障转移与成本核算。巡检目标是确认三条链路可用：请求路由正确、fallback 生效、预算与限流策略符合配置预期。</p>
+</section>
+<section id="id3">
+<h2>前置条件<a class="headerlink" href="#id3" title="链接到此标题。"></a></h2>
+<ul class="simple">
+<li><p>LiteLLM Proxy 已部署并接入 Prometheus</p></li>
+<li><p>具备 LiteLLM 管理接口访问凭据</p></li>
+<li><p>已知当前生效的路由配置版本（config.yaml）</p></li>
+</ul>
+</section>
+<section id="id4">
+<h2>检查步骤<a class="headerlink" href="#id4" title="链接到此标题。"></a></h2>
+<section id="id5">
+<h3>1. 网关健康端点<a class="headerlink" href="#id5" title="链接到此标题。"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>-s<span class="w"> </span>http://litellm-gateway:4000/health/liveliness
+curl<span class="w"> </span>-s<span class="w"> </span>http://litellm-gateway:4000/health/readiness<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">&#39;.healthy_count, .unhealthy_count&#39;</span>
+</pre></div>
+</div>
+<p>判定标准：liveliness 返回 <cite>I'm alive!</cite>；readiness 中 <cite>unhealthy_count</cite> 为 0。存在不健康后端时，确认其是否已在路由配置中被摘除。</p>
+</section>
+<section id="id6">
+<h3>2. 路由分布巡检<a class="headerlink" href="#id6" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sum by (model) (rate(litellm_proxy_requests_total[15m]))
+</pre></div>
+</div>
+<p>判定标准：</p>
+<ul class="simple">
+<li><p>各模型请求比例与业务预期一致</p></li>
+<li><p>指向同一后端的请求集中于单副本时检查负载均衡策略</p></li>
+<li><p>出现预期外模型名称时排查是否为回退路由误触发</p></li>
+</ul>
+</section>
+<section id="fallback">
+<h3>3. Fallback 触发巡检<a class="headerlink" href="#fallback" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>increase(litellm_proxy_fallback_calls_total[24h])
+</pre></div>
+</div>
+<p>判定标准：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>触发量</p></th>
+<th class="head"><p>状态</p></th>
+<th class="head"><p>处置</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>正常</p></td>
+<td><p>无需操作</p></td>
+</tr>
+<tr class="row-odd"><td><p>偶发且目标后端健康</p></td>
+<td><p>关注</p></td>
+<td><p>记录触发原因（超时/5xx），观察复现频率</p></td>
+</tr>
+<tr class="row-even"><td><p>持续增长</p></td>
+<td><p>异常</p></td>
+<td><p>主后端按推理服务巡检流程排查，必要时手动摘除</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id7">
+<h3>4. 限流与错误码巡检<a class="headerlink" href="#id7" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sum by (code) (rate(litellm_proxy_request_status_code_total[15m]))
+</pre></div>
+</div>
+<p>判定标准：</p>
+<ul class="simple">
+<li><p>429 比例低于 1%：正常；升高时核对触发的是网关限流还是上游配额</p></li>
+<li><p>5xx 集中于单一后端：摘除该后端并保留现场</p></li>
+<li><p>401/403 突增：立即排查凭据泄露或配置回滚事件</p></li>
+</ul>
+</section>
+<section id="id8">
+<h3>5. 成本与预算巡检<a class="headerlink" href="#id8" title="链接到此标题。"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer &lt;admin-key&gt;&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>http://litellm-gateway:4000/spend/view<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">&#39;.[:5]&#39;</span>
+</pre></div>
+</div>
+<p>判定标准：</p>
+<ul class="simple">
+<li><p>各团队/密钥花费未超出月度预算的 80%</p></li>
+<li><p>接近预算的条目确认预算告警已配置</p></li>
+<li><p>出现异常大额调用时核对调用方身份与请求量曲线</p></li>
+</ul>
+</section>
+</section>
+<section id="id9">
+<h2>巡检记录要求<a class="headerlink" href="#id9" title="链接到此标题。"></a></h2>
+<ul class="simple">
+<li><p>fallback 触发记录需附时间点与主后端当时的指标快照</p></li>
+<li><p>限流调整属于变更操作，需在变更单中注明影响密钥与生效时间</p></li>
+<li><p>成本异常项当日完成归属确认</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2026, CaiJianfeng。
+      <span class="lastupdated">最后更新于 2026-12-09.
+      </span></p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

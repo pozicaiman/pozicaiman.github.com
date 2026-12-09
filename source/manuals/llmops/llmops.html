@@ -1,0 +1,1564 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大模型部署常用工具和命令汇总 &mdash; llmops 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://pozicaiman.github.io/manuals/llmops/llmops.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=86952a2f"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=540d3cec"></script>
+      <script src="_static/image-loader.js?v=ff81477e"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="prev" title="llmops" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            llmops
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#"><strong>大模型部署常用工具和命令汇总</strong></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#id2"><strong>一、大模型部署技术全景</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#llm-deployment-stack"><strong>LLM Deployment Stack</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id3"><strong>二、常用工具分类</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gpu"><strong>三、GPU 环境检查与基础命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#nvidia-gpu"><strong>3.1 NVIDIA GPU 检查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cuda"><strong>3.2 CUDA 环境检查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#nvidia-container-toolkit"><strong>3.3 NVIDIA Container Toolkit</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id4"><strong>四、模型下载与管理工具</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#hugging-face-cli"><strong>4.1 Hugging Face CLI</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#modelscope"><strong>4.2 ModelScope</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ollama"><strong>4.3 Ollama 模型管理</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id6"><strong>4.4 模型文件格式</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id7"><strong>五、主流模型推理框架命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#vllm-gpu"><strong>5.1 vLLM —— 企业级 GPU 推理首选之一</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sglang"><strong>5.2 SGLang —— 高性能推理</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#llama-cpp-gguf"><strong>5.3 llama.cpp —— 轻量化与 GGUF 推理</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tensorrt-llm-nvidia"><strong>5.4 TensorRT-LLM —— NVIDIA 推理优化</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id9"><strong>5.5 其他框架</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#docker-docker-compose"><strong>六、Docker / Docker Compose 部署命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#docker"><strong>6.1 Docker 常用命令</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#docker-compose"><strong>6.2 Docker Compose 部署示例</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#kubernetes"><strong>七、Kubernetes 大模型部署</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id11"><strong>7.1 GPU 节点检查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#gpu-pod"><strong>7.2 GPU 测试 Pod</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#vllm-deployment"><strong>7.3 vLLM Deployment</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id12"><strong>八、大模型性能监控与诊断</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id13"><strong>8.1 GPU 监控</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#vllm"><strong>8.2 vLLM 性能指标</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id15"><strong>8.3 核心性能指标</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id16"><strong>九、大模型常见故障排查命令</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#oom"><strong>9.1 OOM 排查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#nccl"><strong>9.2 NCCL 多卡通信排查</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id17"><strong>9.3 服务端口和网络排查</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id18"><strong>十、模型压测与性能基准测试</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#vllm-benchmark"><strong>10.1 vLLM 自带 Benchmark</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id19"><strong>10.2 常用压测工具</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id20"><strong>十一、模型量化与微调工具</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#bitsandbytes"><strong>11.1 bitsandbytes</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#gptq-awq"><strong>11.2 GPTQ / AWQ</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#llama-factory"><strong>11.3 LLaMA-Factory</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#api"><strong>十二、模型 API 网关与应用接入</strong></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#litellm"><strong>12.1 LiteLLM</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#open-webui"><strong>12.2 Open WebUI</strong></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dify"><strong>12.3 Dify</strong></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id21"><strong>十三、常用工具安装速查表</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id22"><strong>十四、建议重点掌握的工具优先级</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id23"><strong>大模型部署技能学习路线</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id24"><strong>十五、官方文档与项目仓库</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id36"><strong>十六、推荐进一步整理成企业级命令手册</strong></a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">llmops</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><strong>大模型部署常用工具和命令汇总</strong></li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1><strong>大模型部署常用工具和命令汇总</strong><a class="headerlink" href="#id1" title="链接到此标题。"></a></h1>
+<p>这份汇总按照企业级大模型私有化部署、GPU 推理服务、模型管理、容器化部署、Kubernetes 集群部署及性能调优的实际运维场景组织。</p>
+<p>重点不只是罗列工具，而是形成一套从 <strong>GPU 环境准备 → 模型下载 → 模型加载 → 推理服务 → API 调用 → 性能监控 → 故障排查 → 集群化部署</strong> 的完整命令手册。</p>
+<section id="id2">
+<h2><strong>一、大模型部署技术全景</strong><a class="headerlink" href="#id2" title="链接到此标题。"></a></h2>
+</section>
+<section id="llm-deployment-stack">
+<h2><strong>LLM Deployment Stack</strong><a class="headerlink" href="#llm-deployment-stack" title="链接到此标题。"></a></h2>
+<p><strong>应用接入层</strong></p>
+<p>OpenAI API / WebUI / Dify / LangChain / RAG / Agent</p>
+<p><strong>推理服务层</strong></p>
+<p>vLLM / SGLang / Ollama / TGI / Triton / llama.cpp</p>
+<p><strong>模型与加速层</strong></p>
+<p>Transformers / PyTorch / CUDA / TensorRT-LLM / FlashAttention / GGUF</p>
+<p><strong>基础设施层</strong></p>
+<p>NVIDIA GPU / NVIDIA Container Toolkit / Docker / Kubernetes / Prometheus</p>
+</section>
+<section id="id3">
+<h2><strong>二、常用工具分类</strong><a class="headerlink" href="#id3" title="链接到此标题。"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>分类</p></th>
+<th class="head"><p>工具</p></th>
+<th class="head"><p>主要用途</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GPU 管理</p></td>
+<td><p>NVIDIA Driver / CUDA</p></td>
+<td><p>GPU 驱动、计算环境</p></td>
+</tr>
+<tr class="row-odd"><td><p>GPU 容器</p></td>
+<td><p>NVIDIA Container Toolkit</p></td>
+<td><p>Docker GPU 支持</p></td>
+</tr>
+<tr class="row-even"><td><p>模型下载</p></td>
+<td><p>Hugging Face CLI / ModelScope</p></td>
+<td><p>下载模型、数据集</p></td>
+</tr>
+<tr class="row-odd"><td><p>模型管理</p></td>
+<td><p>Ollama / ModelScope</p></td>
+<td><p>模型拉取、管理</p></td>
+</tr>
+<tr class="row-even"><td><p>推理框架</p></td>
+<td><p>vLLM</p></td>
+<td><p>高并发模型推理</p></td>
+</tr>
+<tr class="row-odd"><td><p>推理框架</p></td>
+<td><p>SGLang</p></td>
+<td><p>高性能 LLM 推理</p></td>
+</tr>
+<tr class="row-even"><td><p>推理框架</p></td>
+<td><p>llama.cpp</p></td>
+<td><p>GGUF、CPU/GPU 混合推理</p></td>
+</tr>
+<tr class="row-odd"><td><p>推理框架</p></td>
+<td><p>TensorRT-LLM</p></td>
+<td><p>NVIDIA GPU 推理优化</p></td>
+</tr>
+<tr class="row-even"><td><p>推理框架</p></td>
+<td><p>TGI</p></td>
+<td><p>Transformer 推理服务</p></td>
+</tr>
+<tr class="row-odd"><td><p>推理服务</p></td>
+<td><p>Triton Inference Server</p></td>
+<td><p>多模型推理服务</p></td>
+</tr>
+<tr class="row-even"><td><p>模型开发</p></td>
+<td><p>Transformers / PyTorch</p></td>
+<td><p>模型加载、推理、训练</p></td>
+</tr>
+<tr class="row-odd"><td><p>量化工具</p></td>
+<td><p>bitsandbytes / GPTQ / AWQ</p></td>
+<td><p>模型量化</p></td>
+</tr>
+<tr class="row-even"><td><p>微调工具</p></td>
+<td><p>LLaMA-Factory / Axolotl</p></td>
+<td><p>SFT、LoRA、QLoRA</p></td>
+</tr>
+<tr class="row-odd"><td><p>API 网关</p></td>
+<td><p>LiteLLM</p></td>
+<td><p>模型统一 API</p></td>
+</tr>
+<tr class="row-even"><td><p>模型 WebUI</p></td>
+<td><p>Open WebUI</p></td>
+<td><p>模型交互界面</p></td>
+</tr>
+<tr class="row-odd"><td><p>监控</p></td>
+<td><p>DCGM Exporter / Prometheus</p></td>
+<td><p>GPU 监控</p></td>
+</tr>
+<tr class="row-even"><td><p>集群管理</p></td>
+<td><p>Kubernetes / KServe</p></td>
+<td><p>模型服务编排</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="gpu">
+<h2><strong>三、GPU 环境检查与基础命令</strong><a class="headerlink" href="#gpu" title="链接到此标题。"></a></h2>
+<p>这是部署前最重要的一层。GPU 驱动、CUDA、容器运行时不匹配，是模型部署失败的常见原因。</p>
+<section id="nvidia-gpu">
+<h3><strong>3.1 NVIDIA GPU 检查</strong><a class="headerlink" href="#nvidia-gpu" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># GPU 型号、显存、利用率
+nvidia-smi
+
+# 持续监控
+watch -n 1 nvidia-smi
+
+# GPU 详细信息
+nvidia-smi -q
+
+# GPU 型号
+nvidia-smi --query-gpu=name --format=csv
+
+# 显存使用情况
+nvidia-smi --query-gpu=index,name,memory.total,memory.used,memory.free \
+  --format=csv
+
+# GPU 利用率、温度、功耗
+nvidia-smi --query-gpu=index,utilization.gpu,utilization.memory,temperature.gpu,power.draw \
+  --format=csv
+
+# GPU 进程
+nvidia-smi pmon -c 1
+
+# 进程占用显存
+nvidia-smi --query-compute-apps=pid,process_name,used_memory \
+  --format=csv
+
+# GPU 拓扑
+nvidia-smi topo -m
+
+# 驱动版本
+nvidia-smi --query-gpu=driver_version --format=csv
+</pre></div>
+</div>
+</section>
+<section id="cuda">
+<h3><strong>3.2 CUDA 环境检查</strong><a class="headerlink" href="#cuda" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># CUDA Toolkit 版本
+nvcc --version
+
+# CUDA 相关环境变量
+env | grep -E &#39;CUDA|NVIDIA|CUDNN&#39;
+
+# CUDA 安装目录
+ls -lh /usr/local/cuda*
+
+# 动态库
+ldconfig -p | grep -E &#39;libcuda|libcudart|libcudnn&#39;
+
+# PyTorch CUDA 检查
+python -c &quot;import torch; print(torch.__version__); print(torch.version.cuda); print(torch.cuda.is_available())&quot;
+
+# GPU 数量
+python -c &quot;import torch; print(torch.cuda.device_count())&quot;
+
+# GPU 型号
+python -c &quot;import torch; print(torch.cuda.get_device_name(0))&quot;
+</pre></div>
+</div>
+<p>注意：<cite>nvidia-smi</cite> 显示的 CUDA Version 是驱动支持的 CUDA 最高版本，不等于本机实际安装的 CUDA Toolkit 版本。</p>
+</section>
+<section id="nvidia-container-toolkit">
+<h3><strong>3.3 NVIDIA Container Toolkit</strong><a class="headerlink" href="#nvidia-container-toolkit" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 查看组件
+nvidia-container-cli --version
+nvidia-ctk --version
+
+# 配置 Docker GPU Runtime
+sudo nvidia-ctk runtime configure --runtime=docker
+
+# 重启 Docker
+sudo systemctl restart docker
+
+# 测试容器 GPU
+docker run --rm --gpus all \
+  nvidia/cuda:12.4.1-base-ubuntu22.04 \
+  nvidia-smi
+
+# 查看 Docker GPU 设备
+docker info | grep -i runtime
+</pre></div>
+</div>
+<p>Docker GPU 配置以 NVIDIA 官方安装指南为准。</p>
+<p><a class="reference external" href="https://www.google.com/s2/favicons?domain=https://docs.nvidia.com&amp;sz=32">image</a></p>
+<p>NVIDIA Container Toolkit</p>
+</section>
+</section>
+<section id="id4">
+<h2><strong>四、模型下载与管理工具</strong><a class="headerlink" href="#id4" title="链接到此标题。"></a></h2>
+<section id="hugging-face-cli">
+<h3><strong>4.1 Hugging Face CLI</strong><a class="headerlink" href="#hugging-face-cli" title="链接到此标题。"></a></h3>
+<p>工具：hf / huggingface_hub</p>
+<p>安装：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>pip install -U huggingface_hub
+</pre></div>
+</div>
+<p>常用命令：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 登录
+hf auth login
+
+# 查看帮助
+hf --help
+
+# 下载完整模型
+hf download Qwen/Qwen3-8B \
+  --local-dir /data/models/Qwen3-8B
+
+# 指定下载文件
+hf download Qwen/Qwen3-8B \
+  config.json tokenizer.json \
+  --local-dir /data/models/Qwen3-8B
+
+# 指定版本
+hf download Qwen/Qwen3-8B \
+  --revision main \
+  --local-dir /data/models/Qwen3-8B
+
+# 查看缓存
+hf cache ls
+
+# 清理缓存
+hf cache prune
+</pre></div>
+</div>
+<p>官方 CLI 目前采用 <cite>hf</cite> 命令，具体参数参考官方文档。</p>
+<p><a class="reference external" href="https://www.google.com/s2/favicons?domain=https://huggingface.co&amp;sz=32">image</a></p>
+<p>Hugging Face+1</p>
+</section>
+<section id="modelscope">
+<h3><strong>4.2 ModelScope</strong><a class="headerlink" href="#modelscope" title="链接到此标题。"></a></h3>
+<p>国内模型下载常用工具。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 安装
+pip install -U modelscope
+
+# 下载模型
+modelscope download \
+  --model Qwen/Qwen3-8B \
+  --local_dir /data/models/Qwen3-8B
+
+# 下载数据集
+modelscope download \
+  --dataset swift/COIG-CQIA \
+  --local_dir /data/datasets/COIG-CQIA
+</pre></div>
+</div>
+</section>
+<section id="ollama">
+<h3><strong>4.3 Ollama 模型管理</strong><a class="headerlink" href="#ollama" title="链接到此标题。"></a></h3>
+<p><a class="reference external" href="https://images.openai.com/static-rsc-4/FNamFTM36HoKMb4aexzhG6qEPsP4TEw9AkYI2P_dkVd050bWxz8EsTq6d4W9c90bUjsbq4gTLK_ALf6tQmusIbIWhyVmoVlldS_ear1KOMXlUHJ_U8LA3_qiPELtVnXlE2HK2ZFPqxrJDPQWajZCDxdNUYIBOMrDrX1ieWiVgoI?purpose=inline">Get Started with Ollama</a></p>
+<p>安装后常用命令：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 启动服务
+ollama serve
+
+# 下载模型
+ollama pull qwen3:8b
+
+# 查看本地模型
+ollama list
+
+# 运行模型
+ollama run qwen3:8b
+
+# 查看模型运行状态
+ollama ps
+
+# 查看模型信息
+ollama show qwen3:8b
+
+# 删除模型
+ollama rm qwen3:8b
+
+# 复制模型
+ollama cp qwen3:8b qwen3:8b-backup
+
+# 查看版本
+ollama --version
+</pre></div>
+</div>
+</section>
+<section id="id6">
+<h3><strong>4.4 模型文件格式</strong><a class="headerlink" href="#id6" title="链接到此标题。"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>格式</p></th>
+<th class="head"><p>说明</p></th>
+<th class="head"><p>常见用途</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>safetensors</p></td>
+<td><p>安全张量文件</p></td>
+<td><p>Transformers、vLLM</p></td>
+</tr>
+<tr class="row-odd"><td><p>PyTorch bin</p></td>
+<td><p>PyTorch 权重</p></td>
+<td><p>Transformers</p></td>
+</tr>
+<tr class="row-even"><td><p>GGUF</p></td>
+<td><p>量化模型格式</p></td>
+<td><p>llama.cpp、Ollama</p></td>
+</tr>
+<tr class="row-odd"><td><p>AWQ</p></td>
+<td><p>低比特量化</p></td>
+<td><p>GPU 推理</p></td>
+</tr>
+<tr class="row-even"><td><p>GPTQ</p></td>
+<td><p>低比特量化</p></td>
+<td><p>GPU 推理</p></td>
+</tr>
+<tr class="row-odd"><td><p>FP16/BF16</p></td>
+<td><p>半精度权重</p></td>
+<td><p>GPU 推理</p></td>
+</tr>
+<tr class="row-even"><td><p>FP8</p></td>
+<td><p>8 位浮点</p></td>
+<td><p>支持 FP8 的 GPU</p></td>
+</tr>
+<tr class="row-odd"><td><p>INT8/INT4</p></td>
+<td><p>整数量化</p></td>
+<td><p>显存优化</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id7">
+<h2><strong>五、主流模型推理框架命令</strong><a class="headerlink" href="#id7" title="链接到此标题。"></a></h2>
+<p>这是整个部署体系的核心。</p>
+<section id="vllm-gpu">
+<h3><strong>5.1 vLLM —— 企业级 GPU 推理首选之一</strong><a class="headerlink" href="#vllm-gpu" title="链接到此标题。"></a></h3>
+<p>重点掌握</p>
+<p><a class="reference external" href="https://images.openai.com/static-rsc-4/cVauNBc4W3E4VtAM1lmrKnbijCR91PJZdfuxBCfaKdAA1SdburgwpudYq5qAVfDNc9YVixFRWl9lad7Qw7qpyCPxsSiBzc5brM_QM0D4LWPXr1KKuuYA-TR1nVatC4U4GRgw0tCIaGL_H-JvG8_3BueYbXZDeMimAi07hZVTVzY?purpose=inline">Architecture Overview - vLLM</a></p>
+<p>安装：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>pip install vllm
+</pre></div>
+</div>
+<p>启动模型：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 基础启动
+vllm serve Qwen/Qwen3-8B
+
+# 指定端口
+vllm serve Qwen/Qwen3-8B \
+  --host 0.0.0.0 \
+  --port 8000
+
+# 指定 GPU
+CUDA_VISIBLE_DEVICES=0 \
+vllm serve Qwen/Qwen3-8B
+
+# 多 GPU 张量并行
+vllm serve Qwen/Qwen3-32B \
+  --tensor-parallel-size 2
+
+# 限制显存使用比例
+vllm serve Qwen/Qwen3-8B \
+  --gpu-memory-utilization 0.9
+
+# 指定最大上下文长度
+vllm serve Qwen/Qwen3-8B \
+  --max-model-len 8192
+
+# 启用模型信任代码
+vllm serve /data/models/Qwen3-8B \
+  --trust-remote-code
+
+# 指定模型名称
+vllm serve /data/models/Qwen3-8B \
+  --served-model-name qwen3-8b
+</pre></div>
+</div>
+<p>查看服务：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 模型列表
+curl http://127.0.0.1:8000/v1/models
+
+# 健康检查
+curl http://127.0.0.1:8000/health
+
+# 查看指标
+curl http://127.0.0.1:8000/metrics
+</pre></div>
+</div>
+<p>调用模型：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>curl http://127.0.0.1:8000/v1/chat/completions \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{
+    &quot;model&quot;: &quot;qwen3-8b&quot;,
+    &quot;messages&quot;: [
+      {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;介绍一下 Kubernetes&quot;}
+    ],
+    &quot;temperature&quot;: 0.7,
+    &quot;max_tokens&quot;: 512
+  }&#39;
+</pre></div>
+</div>
+<p>Docker 部署：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>docker run -d \
+  --name vllm \
+  --gpus all \
+  --ipc=host \
+  -p 8000:8000 \
+  -v /data/models:/models \
+  vllm/vllm-openai:latest \
+  --model /models/Qwen3-8B \
+  --host 0.0.0.0 \
+  --port 8000 \
+  --served-model-name qwen3-8b
+</pre></div>
+</div>
+<p>生产环境建议固定镜像版本，不要直接使用 <cite>latest</cite>。</p>
+<p>官方文档：<a class="reference external" href="https://docs.vllm.ai/en/latest/?utm_source=chatgpt.com">vLLM Documentation</a>。</p>
+<p><a class="reference external" href="https://www.google.com/s2/favicons?domain=https://docs.vllm.ai&amp;sz=32">image</a></p>
+<p>vLLM+1</p>
+</section>
+<section id="sglang">
+<h3><strong>5.2 SGLang —— 高性能推理</strong><a class="headerlink" href="#sglang" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 安装
+pip install &quot;sglang[all]&quot;
+
+# 启动服务
+python -m sglang.launch_server \
+  --model-path Qwen/Qwen3-8B \
+  --host 0.0.0.0 \
+  --port 30000
+
+# 指定 GPU
+CUDA_VISIBLE_DEVICES=0,1 \
+python -m sglang.launch_server \
+  --model-path Qwen/Qwen3-32B \
+  --tp 2 \
+  --port 30000
+
+# 测试 API
+curl http://127.0.0.1:30000/v1/models
+</pre></div>
+</div>
+<p>主要关注：</p>
+<ul class="simple">
+<li><p>RadixAttention</p></li>
+<li><p>Prefix Cache</p></li>
+<li><p>Continuous Batching</p></li>
+<li><p>Tensor Parallelism</p></li>
+<li><p>Speculative Decoding</p></li>
+</ul>
+<p>官方文档：<a class="reference external" href="https://docs.sglang.ai/?utm_source=chatgpt.com">SGLang Documentation</a>。</p>
+</section>
+<section id="llama-cpp-gguf">
+<h3><strong>5.3 llama.cpp —— 轻量化与 GGUF 推理</strong><a class="headerlink" href="#llama-cpp-gguf" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 编译（需要 CUDA 时）
+cmake -B build -DGGML_CUDA=ON
+cmake --build build --config Release -j
+
+# 命令行运行
+./build/bin/llama-cli \
+  -m /data/models/model.gguf \
+  -p &quot;介绍一下大模型&quot;
+
+# 启动 API 服务
+./build/bin/llama-server \
+  -m /data/models/model.gguf \
+  --host 0.0.0.0 \
+  --port 8080
+
+# 指定 GPU 层数
+./build/bin/llama-server \
+  -m /data/models/model.gguf \
+  -ngl 99 \
+  --port 8080
+
+# 查看帮助
+./build/bin/llama-server --help
+</pre></div>
+</div>
+</section>
+<section id="tensorrt-llm-nvidia">
+<h3><strong>5.4 TensorRT-LLM —— NVIDIA 推理优化</strong><a class="headerlink" href="#tensorrt-llm-nvidia" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 查看 TensorRT-LLM 安装版本
+python -c &quot;import tensorrt_llm; print(tensorrt_llm.__version__)&quot;
+
+# 查看命令
+trtllm-build --help
+
+# 查看运行服务相关命令
+trtllm-serve --help
+</pre></div>
+</div>
+<p>它涉及模型转换、权重构建、Engine 构建和推理服务，具体流程依模型架构和版本而不同。</p>
+</section>
+<section id="id9">
+<h3><strong>5.5 其他框架</strong><a class="headerlink" href="#id9" title="链接到此标题。"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>框架</p></th>
+<th class="head"><p>定位</p></th>
+<th class="head"><p>优先使用场景</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://huggingface.co/docs/text-generation-inference?utm_source=chatgpt.com">TGI</a></p></td>
+<td><p>Hugging Face 推理服务</p></td>
+<td><p>已有 TGI 生态</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://docs.nvidia.com/deeplearning/triton-inference-server/?utm_source=chatgpt.com">Triton</a></p></td>
+<td><p>多框架推理服务</p></td>
+<td><p>多模型、多任务推理</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/NVIDIA/TensorRT-LLM?utm_source=chatgpt.com">TensorRT-LLM</a></p></td>
+<td><p>NVIDIA 推理优化</p></td>
+<td><p>NVIDIA GPU 性能优化</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/ggml-org/llama.cpp?utm_source=chatgpt.com">llama.cpp</a></p></td>
+<td><p>CPU/GPU 本地推理</p></td>
+<td><p>边缘端、量化模型</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://docs.ollama.com/?utm_source=chatgpt.com">Ollama</a></p></td>
+<td><p>模型本地管理</p></td>
+<td><p>快速验证、个人开发</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="docker-docker-compose">
+<h2><strong>六、Docker / Docker Compose 部署命令</strong><a class="headerlink" href="#docker-docker-compose" title="链接到此标题。"></a></h2>
+<section id="docker">
+<h3><strong>6.1 Docker 常用命令</strong><a class="headerlink" href="#docker" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 查看镜像
+docker images
+
+# 拉取推理镜像
+docker pull vllm/vllm-openai:latest
+
+# 查看容器
+docker ps -a
+
+# 查看 GPU 容器状态
+docker stats
+
+# 查看容器日志
+docker logs -f vllm
+
+# 进入容器
+docker exec -it vllm bash
+
+# 查看容器 GPU
+docker exec -it vllm nvidia-smi
+
+# 查看容器资源限制
+docker inspect vllm
+
+# 重启服务
+docker restart vllm
+
+# 删除容器
+docker rm -f vllm
+
+# 清理无用镜像
+docker image prune -a
+</pre></div>
+</div>
+</section>
+<section id="docker-compose">
+<h3><strong>6.2 Docker Compose 部署示例</strong><a class="headerlink" href="#docker-compose" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: vllm
+    restart: unless-stopped
+
+    ports:
+      - &quot;8000:8000&quot;
+
+    volumes:
+      - /data/models:/models
+      - /data/vllm-cache:/root/.cache/vllm
+
+    environment:
+      CUDA_VISIBLE_DEVICES: &quot;0,1&quot;
+
+    ipc: host
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    command:
+      - --model
+      - /models/Qwen3-8B
+      - --host
+      - 0.0.0.0
+      - --port
+      - &quot;8000&quot;
+      - --tensor-parallel-size
+      - &quot;2&quot;
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 启动
+docker compose up -d
+
+# 查看状态
+docker compose ps
+
+# 查看日志
+docker compose logs -f vllm
+
+# 重启
+docker compose restart
+
+# 停止并删除容器
+docker compose down
+
+# 更新镜像
+docker compose pull
+docker compose up -d
+</pre></div>
+</div>
+<p>注意：上述示例假设宿主机有两张可用 GPU，且模型支持对应的张量并行配置。</p>
+</section>
+</section>
+<section id="kubernetes">
+<h2><strong>七、Kubernetes 大模型部署</strong><a class="headerlink" href="#kubernetes" title="链接到此标题。"></a></h2>
+<p>对于已经拥有 Kubernetes 多集群运维体系的环境，建议重点掌握 GPU Operator、Device Plugin、NVIDIA DCGM Exporter、vLLM Deployment 和模型存储。</p>
+<p><a class="reference external" href="https://images.openai.com/static-rsc-4/6KMq981sFIRIt697Qq6SDQlolEGPARN8gMVYUcjOrL91Q3LIJLPqs1A-JXGWSMuC1zuNNG-MbamBuT8BhnoaGKUS2bAVvDPmJSlJY6DA8QIdZ2pMoRk1FG8IlZJ2MUBIKP3SFi0RrhIGVabuOdIgIot_NkDTyQkaodxith0VMBY?purpose=inline">Edge Computing Solutions For Enterprise | NVIDIA</a></p>
+<section id="id11">
+<h3><strong>7.1 GPU 节点检查</strong><a class="headerlink" href="#id11" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 节点标签
+kubectl get nodes --show-labels | grep -i gpu
+
+# GPU 资源
+kubectl describe node gpu-node01 | grep -A10 Allocatable
+
+# GPU 资源总览
+kubectl get nodes \
+  -o custom-columns=NAME:.metadata.name,GPU:.status.allocatable.nvidia\\.com/gpu
+
+# GPU Pod
+kubectl get pods -A -o wide | grep -i gpu
+
+# 查看 GPU Device Plugin
+kubectl get pods -A | grep nvidia
+
+# 查看 GPU Operator
+kubectl get pods -n gpu-operator
+</pre></div>
+</div>
+</section>
+<section id="gpu-pod">
+<h3><strong>7.2 GPU 测试 Pod</strong><a class="headerlink" href="#gpu-pod" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>apiVersion: v1
+kind: Pod
+metadata:
+  name: gpu-test
+  namespace: default
+spec:
+  restartPolicy: Never
+  containers:
+    - name: cuda
+      image: nvidia/cuda:12.4.1-base-ubuntu22.04
+      command: [&quot;bash&quot;, &quot;-c&quot;, &quot;nvidia-smi &amp;&amp; sleep 3600&quot;]
+      resources:
+        limits:
+          nvidia.com/gpu: 1
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>kubectl apply -f gpu-test.yaml
+
+kubectl get pod gpu-test -w
+
+kubectl exec -it gpu-test -- nvidia-smi
+
+kubectl describe pod gpu-test
+
+kubectl delete pod gpu-test
+</pre></div>
+</div>
+</section>
+<section id="vllm-deployment">
+<h3><strong>7.3 vLLM Deployment</strong><a class="headerlink" href="#vllm-deployment" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  namespace: llm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vllm
+  template:
+    metadata:
+      labels:
+        app: vllm
+    spec:
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:latest
+          command: [&quot;vllm&quot;]
+          args:
+            - serve
+            - /models/Qwen3-8B
+            - --host
+            - &quot;0.0.0.0&quot;
+            - --port
+            - &quot;8000&quot;
+          ports:
+            - containerPort: 8000
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+      volumes:
+        - name: models
+          hostPath:
+            path: /data/models
+            type: Directory
+</pre></div>
+</div>
+<p>配套 Service：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>apiVersion: v1
+kind: Service
+metadata:
+  name: vllm
+  namespace: llm
+spec:
+  selector:
+    app: vllm
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 创建 Namespace
+kubectl create namespace llm
+
+# 部署
+kubectl apply -f vllm.yaml
+
+# 查看部署状态
+kubectl get deployment,pod,svc -n llm
+
+# 查看 GPU 分配
+kubectl describe pod -n llm
+
+# 查看启动日志
+kubectl logs -f deployment/vllm -n llm
+
+# 端口转发
+kubectl port-forward svc/vllm 8000:8000 -n llm
+
+# 测试 API
+curl http://127.0.0.1:8000/v1/models
+
+# 查看资源
+kubectl top pod -n llm
+kubectl top node
+</pre></div>
+</div>
+<p>生产部署注意：</p>
+<ol class="arabic simple">
+<li><p>模型文件建议使用分布式存储、共享 PVC 或模型缓存服务，不建议依赖节点 <cite>hostPath</cite>。</p></li>
+<li><p>GPU 资源应通过 <cite>nvidia.com/gpu</cite> 调度。</p></li>
+<li><p>多 GPU 模型要保证 GPU 分配、拓扑及通信环境满足要求。</p></li>
+<li><p>配置 Readiness、Liveness、启动探针时，要考虑模型冷启动时间。</p></li>
+<li><p>GPU 推理服务不宜直接按照普通 CPU Deployment 的方式进行弹性扩缩容，需要结合显存、KV Cache、请求队列和模型加载成本。</p></li>
+</ol>
+</section>
+</section>
+<section id="id12">
+<h2><strong>八、大模型性能监控与诊断</strong><a class="headerlink" href="#id12" title="链接到此标题。"></a></h2>
+<section id="id13">
+<h3><strong>8.1 GPU 监控</strong><a class="headerlink" href="#id13" title="链接到此标题。"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>工具</p></th>
+<th class="head"><p>主要监控内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nvidia-smi</p></td>
+<td><p>GPU 显存、温度、利用率</p></td>
+</tr>
+<tr class="row-odd"><td><p>DCGM</p></td>
+<td><p>GPU 硬件指标、健康状态</p></td>
+</tr>
+<tr class="row-even"><td><p>DCGM Exporter</p></td>
+<td><p>Prometheus GPU 指标</p></td>
+</tr>
+<tr class="row-odd"><td><p>Prometheus</p></td>
+<td><p>指标采集</p></td>
+</tr>
+<tr class="row-even"><td><p>Grafana</p></td>
+<td><p>可视化监控</p></td>
+</tr>
+<tr class="row-odd"><td><p>Nsight Systems</p></td>
+<td><p>CPU/GPU 执行分析</p></td>
+</tr>
+<tr class="row-even"><td><p>Nsight Compute</p></td>
+<td><p>CUDA Kernel 性能分析</p></td>
+</tr>
+</tbody>
+</table>
+<p>DCGM Exporter 支持独立容器、Helm 和 GPU Operator 等部署方式。</p>
+<p><a class="reference external" href="https://www.google.com/s2/favicons?domain=https://docs.nvidia.com&amp;sz=32">image</a></p>
+<p>NVIDIA DCGM Documentation+1</p>
+<p>安装 DCGM Exporter：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>helm repo add gpu-helm-charts \
+  https://nvidia.github.io/dcgm-exporter/helm-charts
+
+helm repo update
+
+helm install dcgm-exporter \
+  gpu-helm-charts/dcgm-exporter \
+  -n gpu-monitoring \
+  --create-namespace
+</pre></div>
+</div>
+<p>查看指标：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>curl http://GPU_NODE_IP:9400/metrics
+
+# 过滤 GPU 指标
+curl -s http://GPU_NODE_IP:9400/metrics \
+  | grep &#39;^DCGM_FI_&#39;
+</pre></div>
+</div>
+</section>
+<section id="vllm">
+<h3><strong>8.2 vLLM 性能指标</strong><a class="headerlink" href="#vllm" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 查看所有指标
+curl -s http://127.0.0.1:8000/metrics
+
+# 请求吞吐量
+curl -s http://127.0.0.1:8000/metrics \
+  | grep -E &#39;request_success|generation_tokens&#39;
+
+# 等待队列
+curl -s http://127.0.0.1:8000/metrics \
+  | grep -E &#39;num_requests_waiting|num_requests_running&#39;
+
+# KV Cache 使用率
+curl -s http://127.0.0.1:8000/metrics \
+  | grep -i kv_cache
+
+# TTFT
+curl -s http://127.0.0.1:8000/metrics \
+  | grep -i time_to_first_token
+
+# Token 生成速度
+curl -s http://127.0.0.1:8000/metrics \
+  | grep -i time_per_output_token
+</pre></div>
+</div>
+</section>
+<section id="id15">
+<h3><strong>8.3 核心性能指标</strong><a class="headerlink" href="#id15" title="链接到此标题。"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>指标</p></th>
+<th class="head"><p>英文</p></th>
+<th class="head"><p>关注点</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>首 Token 延迟</p></td>
+<td><p>TTFT</p></td>
+<td><p>首次响应速度</p></td>
+</tr>
+<tr class="row-odd"><td><p>Token 间隔时间</p></td>
+<td><p>ITL / TPOT</p></td>
+<td><p>生成流畅度</p></td>
+</tr>
+<tr class="row-even"><td><p>请求吞吐量</p></td>
+<td><p>Request Throughput</p></td>
+<td><p>每秒请求数</p></td>
+</tr>
+<tr class="row-odd"><td><p>Token 吞吐量</p></td>
+<td><p>Token Throughput</p></td>
+<td><p>每秒生成 Token</p></td>
+</tr>
+<tr class="row-even"><td><p>KV Cache</p></td>
+<td><p>KV Cache Usage</p></td>
+<td><p>上下文缓存占用</p></td>
+</tr>
+<tr class="row-odd"><td><p>GPU 利用率</p></td>
+<td><p>GPU Utilization</p></td>
+<td><p>计算资源利用</p></td>
+</tr>
+<tr class="row-even"><td><p>显存使用</p></td>
+<td><p>VRAM Usage</p></td>
+<td><p>模型与缓存占用</p></td>
+</tr>
+<tr class="row-odd"><td><p>等待请求</p></td>
+<td><p>Waiting Requests</p></td>
+<td><p>推理排队情况</p></td>
+</tr>
+<tr class="row-even"><td><p>并发请求</p></td>
+<td><p>Running Requests</p></td>
+<td><p>正在执行的请求</p></td>
+</tr>
+</tbody>
+</table>
+<p>特别关注：GPU 利用率低不一定代表服务没有压力，也可能是请求调度、CPU Tokenization、数据传输或显存约束导致的瓶颈。</p>
+</section>
+</section>
+<section id="id16">
+<h2><strong>九、大模型常见故障排查命令</strong><a class="headerlink" href="#id16" title="链接到此标题。"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>故障现象</p></th>
+<th class="head"><p>排查命令</p></th>
+<th class="head"><p>主要排查方向</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GPU 不可见</p></td>
+<td><p><cite>nvidia-smi</cite></p></td>
+<td><p>驱动、设备</p></td>
+</tr>
+<tr class="row-odd"><td><p>容器 GPU 不可见</p></td>
+<td><p><cite>docker run --gpus all ... nvidia-smi</cite></p></td>
+<td><p>Container Toolkit</p></td>
+</tr>
+<tr class="row-even"><td><p>CUDA 不可用</p></td>
+<td><p><cite>python -c &quot;import torch; print(torch.cuda.is_available())&quot;</cite></p></td>
+<td><p>PyTorch/CUDA</p></td>
+</tr>
+<tr class="row-odd"><td><p>显存不足</p></td>
+<td><p><cite>nvidia-smi</cite></p></td>
+<td><p>OOM、模型大小、KV Cache</p></td>
+</tr>
+<tr class="row-even"><td><p>模型加载失败</p></td>
+<td><p><cite>df -h; du -sh /data/models/*</cite></p></td>
+<td><p>模型文件、磁盘</p></td>
+</tr>
+<tr class="row-odd"><td><p>API 无法访问</p></td>
+<td><p><cite>ss -lntp</cite></p></td>
+<td><p>端口、网络</p></td>
+</tr>
+<tr class="row-even"><td><p>推理超时</p></td>
+<td><p><cite>curl -v</cite></p></td>
+<td><p>服务状态、排队</p></td>
+</tr>
+<tr class="row-odd"><td><p>容器异常退出</p></td>
+<td><p><cite>docker logs</cite></p></td>
+<td><p>启动日志</p></td>
+</tr>
+<tr class="row-even"><td><p>Pod 无法启动</p></td>
+<td><p><cite>kubectl describe pod</cite></p></td>
+<td><p>GPU 调度、挂载</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pod OOMKilled</p></td>
+<td><p><cite>kubectl describe pod</cite></p></td>
+<td><p>内存限制</p></td>
+</tr>
+<tr class="row-even"><td><p>GPU 温度过高</p></td>
+<td><p><cite>nvidia-smi -q</cite></p></td>
+<td><p>温度、功耗</p></td>
+</tr>
+<tr class="row-odd"><td><p>NCCL 通信异常</p></td>
+<td><p><cite>NCCL_DEBUG=INFO</cite></p></td>
+<td><p>多卡通信、拓扑</p></td>
+</tr>
+</tbody>
+</table>
+<section id="oom">
+<h3><strong>9.1 OOM 排查</strong><a class="headerlink" href="#oom" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># GPU 显存
+nvidia-smi
+
+# 内核 OOM 日志
+dmesg -T | grep -i -E &#39;oom|killed process&#39;
+
+# 容器内存限制
+docker inspect vllm | grep -i -E &#39;Memory|OOM&#39;
+
+# Pod OOM 状态
+kubectl describe pod &lt;pod&gt; -n llm
+
+# 查看 GPU 进程
+nvidia-smi pmon -c 1
+</pre></div>
+</div>
+</section>
+<section id="nccl">
+<h3><strong>9.2 NCCL 多卡通信排查</strong><a class="headerlink" href="#nccl" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 查看 GPU 拓扑
+nvidia-smi topo -m
+
+# NCCL 日志
+export NCCL_DEBUG=INFO
+
+# 输出更详细日志
+export NCCL_DEBUG_SUBSYS=INIT,GRAPH
+
+# 检查网卡
+ip addr
+
+# 检查 IB 设备
+ibstat
+
+# 检查 PCIe
+lspci | grep -i nvidia
+</pre></div>
+</div>
+</section>
+<section id="id17">
+<h3><strong>9.3 服务端口和网络排查</strong><a class="headerlink" href="#id17" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 检查端口
+ss -lntp | grep 8000
+
+# 检查 API
+curl -v http://127.0.0.1:8000/health
+
+# 检查连接
+ss -antp | grep 8000
+
+# 检查 DNS
+nslookup llm.example.com
+
+# 检查容器网络
+docker network ls
+
+# 检查 Pod 网络
+kubectl exec -it &lt;pod&gt; -n llm -- \
+  curl http://vllm:8000/health
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id18">
+<h2><strong>十、模型压测与性能基准测试</strong><a class="headerlink" href="#id18" title="链接到此标题。"></a></h2>
+<section id="vllm-benchmark">
+<h3><strong>10.1 vLLM 自带 Benchmark</strong><a class="headerlink" href="#vllm-benchmark" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 查看压测工具
+vllm bench serve --help
+
+# 在线服务压测
+vllm bench serve \
+  --backend openai \
+  --base-url http://127.0.0.1:8000 \
+  --model qwen3-8b \
+  --dataset-name random \
+  --random-input-len 512 \
+  --random-output-len 128 \
+  --num-prompts 100
+
+# 测试不同并发量
+# 可修改 num-prompts 和请求速率进行对比
+</pre></div>
+</div>
+</section>
+<section id="id19">
+<h3><strong>10.2 常用压测工具</strong><a class="headerlink" href="#id19" title="链接到此标题。"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>工具</p></th>
+<th class="head"><p>主要用途</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>vllm bench</p></td>
+<td><p>vLLM 推理性能测试</p></td>
+</tr>
+<tr class="row-odd"><td><p>GenAI-Perf</p></td>
+<td><p>LLM 推理性能测试</p></td>
+</tr>
+<tr class="row-even"><td><p>NVIDIA Nsight</p></td>
+<td><p>GPU 性能分析</p></td>
+</tr>
+<tr class="row-odd"><td><p>Locust</p></td>
+<td><p>并发业务压测</p></td>
+</tr>
+<tr class="row-even"><td><p>k6</p></td>
+<td><p>HTTP API 压测</p></td>
+</tr>
+<tr class="row-odd"><td><p>Apache Bench</p></td>
+<td><p>简单 HTTP 压测</p></td>
+</tr>
+<tr class="row-even"><td><p>wrk</p></td>
+<td><p>HTTP 高并发测试</p></td>
+</tr>
+</tbody>
+</table>
+<p>推荐：模型推理基准测试使用 vLLM Benchmark 或 GenAI-Perf；业务接口压测使用 Locust 或 k6。</p>
+</section>
+</section>
+<section id="id20">
+<h2><strong>十一、模型量化与微调工具</strong><a class="headerlink" href="#id20" title="链接到此标题。"></a></h2>
+<section id="bitsandbytes">
+<h3><strong>11.1 bitsandbytes</strong><a class="headerlink" href="#bitsandbytes" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>pip install bitsandbytes
+
+# 检查安装
+python -c &quot;import bitsandbytes as bnb; print(bnb.__version__)&quot;
+</pre></div>
+</div>
+<p>常见量化类型：</p>
+<ul class="simple">
+<li><p>FP16</p></li>
+<li><p>BF16</p></li>
+<li><p>INT8</p></li>
+<li><p>NF4</p></li>
+<li><p>FP4</p></li>
+</ul>
+</section>
+<section id="gptq-awq">
+<h3><strong>11.2 GPTQ / AWQ</strong><a class="headerlink" href="#gptq-awq" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 安装 AutoAWQ（旧项目可能存在版本兼容问题）
+pip install autoawq
+
+# GPTQ 工具
+pip install auto-gptq
+</pre></div>
+</div>
+<p>注意：量化工具的维护状态、模型架构兼容性和推理框架支持情况需要单独确认，不要仅凭安装成功就认定模型可正常推理。</p>
+</section>
+<section id="llama-factory">
+<h3><strong>11.3 LLaMA-Factory</strong><a class="headerlink" href="#llama-factory" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 下载项目
+git clone https://github.com/hiyouga/LLaMA-Factory.git
+
+cd LLaMA-Factory
+
+# 安装
+pip install -e &quot;.[torch,metrics]&quot;
+
+# WebUI
+llamafactory-cli webui
+
+# 查看命令
+llamafactory-cli --help
+
+# 训练
+llamafactory-cli train examples/train_lora/qwen3_lora_sft.yaml
+</pre></div>
+</div>
+<p>适合学习 SFT、LoRA、QLoRA、DPO、PPO、GRPO 等训练流程。</p>
+</section>
+</section>
+<section id="api">
+<h2><strong>十二、模型 API 网关与应用接入</strong><a class="headerlink" href="#api" title="链接到此标题。"></a></h2>
+<section id="litellm">
+<h3><strong>12.1 LiteLLM</strong><a class="headerlink" href="#litellm" title="链接到此标题。"></a></h3>
+<p>统一管理不同模型提供商的 API。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># 安装
+pip install &#39;litellm[proxy]&#39;
+
+# 启动代理
+litellm --model openai/qwen3-8b \
+  --api_base http://127.0.0.1:8000/v1 \
+  --port 4000
+</pre></div>
+</div>
+</section>
+<section id="open-webui">
+<h3><strong>12.2 Open WebUI</strong><a class="headerlink" href="#open-webui" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>docker run -d \
+  --name open-webui \
+  -p 3000:8080 \
+  -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
+  -v open-webui:/app/backend/data \
+  --restart always \
+  ghcr.io/open-webui/open-webui:main
+</pre></div>
+</div>
+</section>
+<section id="dify">
+<h3><strong>12.3 Dify</strong><a class="headerlink" href="#dify" title="链接到此标题。"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>git clone https://github.com/langgenius/dify.git
+
+cd dify/docker
+
+cp .env.example .env
+
+docker compose up -d
+</pre></div>
+</div>
+<p>适合搭建：</p>
+<ul class="simple">
+<li><p>企业知识库 RAG</p></li>
+<li><p>AI Agent</p></li>
+<li><p>工作流</p></li>
+<li><p>模型 API 接入</p></li>
+<li><p>企业 AI 应用平台</p></li>
+</ul>
+</section>
+</section>
+<section id="id21">
+<h2><strong>十三、常用工具安装速查表</strong><a class="headerlink" href="#id21" title="链接到此标题。"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>工具</p></th>
+<th class="head"><p>安装命令</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>PyTorch</p></td>
+<td><p><cite>pip install torch</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>Transformers</p></td>
+<td><p><cite>pip install transformers</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>vLLM</p></td>
+<td><p><cite>pip install vllm</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>SGLang</p></td>
+<td><p><cite>pip install &quot;sglang[all]&quot;</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>Ollama</p></td>
+<td><p><cite>curl -fsSL https://ollama.com/install.sh | sh</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>Hugging Face</p></td>
+<td><p><cite>pip install -U huggingface_hub</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>ModelScope</p></td>
+<td><p><cite>pip install modelscope</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>bitsandbytes</p></td>
+<td><p><cite>pip install bitsandbytes</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>LLaMA-Factory</p></td>
+<td><p><cite>pip install llamafactory</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>LiteLLM</p></td>
+<td><p><cite>pip install 'litellm[proxy]'</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>FastAPI</p></td>
+<td><p><cite>pip install fastapi uvicorn</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>LangChain</p></td>
+<td><p><cite>pip install langchain</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>LlamaIndex</p></td>
+<td><p><cite>pip install llama-index</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>Prometheus Client</p></td>
+<td><p><cite>pip install prometheus-client</cite></p></td>
+</tr>
+</tbody>
+</table>
+<p>注意：实际部署时建议采用独立 Python 虚拟环境或固定版本的容器镜像，避免 PyTorch、CUDA、vLLM 之间的依赖冲突。</p>
+</section>
+<section id="id22">
+<h2><strong>十四、建议重点掌握的工具优先级</strong><a class="headerlink" href="#id22" title="链接到此标题。"></a></h2>
+<p>结合企业私有化部署、Kubernetes、自动化运维及 AI SRE 建设，可以将学习重点分成五个阶段。</p>
+</section>
+<section id="id23">
+<h2><strong>大模型部署技能学习路线</strong><a class="headerlink" href="#id23" title="链接到此标题。"></a></h2>
+<p>#. <strong>第一阶段：GPU 基础设施</strong>
+必须掌握</p>
+<p>NVIDIA Driver、CUDA、cuDNN、NVIDIA Container Toolkit、nvidia-smi、DCGM。</p>
+<p>验收：独立完成 GPU 节点环境搭建、驱动检查和 Docker GPU 容器验证。</p>
+<p>#. <strong>第二阶段：模型管理与推理</strong>
+必须掌握</p>
+<p>Hugging Face、ModelScope、Ollama、Transformers、vLLM、SGLang。</p>
+<p>验收：独立部署一个 7B/8B 模型，提供 OpenAI 兼容 API。</p>
+<p>#. <strong>第三阶段：性能优化</strong>
+重点深入</p>
+<p>Tensor Parallel、Continuous Batching、KV Cache、AWQ、GPTQ、FP8、FlashAttention、NCCL。</p>
+<p>验收：完成单卡、多卡性能对比，分析 TTFT、TPOT、吞吐量和显存。</p>
+<p>#. <strong>第四阶段：Kubernetes 集群部署</strong>
+重点深入</p>
+<p>GPU Operator、Device Plugin、DCGM Exporter、vLLM Deployment、PVC、KServe、HPA。</p>
+<p>验收：实现 GPU 资源调度、推理服务部署、监控、故障恢复。</p>
+<p>#. <strong>第五阶段：企业 AI 平台工程</strong>
+架构能力</p>
+<p>LiteLLM、Dify、RAG、Agent、MCP、模型网关、模型路由、鉴权、限流、配额、审计。</p>
+<p>验收：建设多模型统一接入、统一监控、统一管理的企业 AI 推理平台。</p>
+</section>
+<section id="id24">
+<h2><strong>十五、官方文档与项目仓库</strong><a class="headerlink" href="#id24" title="链接到此标题。"></a></h2>
+<p>以下是值得长期收藏的资料：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项目</p></th>
+<th class="head"><p>官方资料</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA CUDA</p></td>
+<td><p><a class="reference external" href="https://developer.nvidia.com/cuda-toolkit?utm_source=chatgpt.com">CUDA Toolkit</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>NVIDIA Container Toolkit</p></td>
+<td><p><a class="reference external" href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/?utm_source=chatgpt.com">官方文档</a></p></td>
+</tr>
+<tr class="row-even"><td><p>vLLM</p></td>
+<td><p><a class="reference external" href="https://docs.vllm.ai/?utm_source=chatgpt.com">官方文档</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>SGLang</p></td>
+<td><p><a class="reference external" href="https://docs.sglang.ai/?utm_source=chatgpt.com">官方文档</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Ollama</p></td>
+<td><p><a class="reference external" href="https://github.com/ollama/ollama?utm_source=chatgpt.com">GitHub</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Hugging Face</p></td>
+<td><p><a class="reference external" href="https://huggingface.co/docs?utm_source=chatgpt.com">官方文档</a></p></td>
+</tr>
+<tr class="row-even"><td><p>ModelScope</p></td>
+<td><p><a class="reference external" href="https://modelscope.cn/?utm_source=chatgpt.com">官方平台</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>llama.cpp</p></td>
+<td><p><a class="reference external" href="https://github.com/ggml-org/llama.cpp?utm_source=chatgpt.com">GitHub</a></p></td>
+</tr>
+<tr class="row-even"><td><p>TensorRT-LLM</p></td>
+<td><p><a class="reference external" href="https://github.com/NVIDIA/TensorRT-LLM?utm_source=chatgpt.com">GitHub</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>DCGM Exporter</p></td>
+<td><p><a class="reference external" href="https://github.com/NVIDIA/dcgm-exporter?utm_source=chatgpt.com">GitHub</a></p></td>
+</tr>
+<tr class="row-even"><td><p>KServe</p></td>
+<td><p><a class="reference external" href="https://kserve.github.io/website/?utm_source=chatgpt.com">官方文档</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>LLaMA-Factory</p></td>
+<td><p><a class="reference external" href="https://github.com/hiyouga/LLaMA-Factory?utm_source=chatgpt.com">GitHub</a></p></td>
+</tr>
+<tr class="row-even"><td><p>LiteLLM</p></td>
+<td><p><a class="reference external" href="https://docs.litellm.ai/?utm_source=chatgpt.com">官方文档</a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id36">
+<h2><strong>十六、推荐进一步整理成企业级命令手册</strong><a class="headerlink" href="#id36" title="链接到此标题。"></a></h2>
+<p>建议把以上内容扩展为一套《LLM Deployment &amp; Operations Handbook》，采用和传统 Linux/Kubernetes 运维手册类似的组织方式。</p>
+<p><strong>LLM Deployment &amp; Operations Handbook</strong></p>
+<p>建议版本 V1.0</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>llm-deployment-handbook/
+├── 01-gpu-infrastructure/
+│   ├── nvidia-driver.md
+│   ├── cuda-cudnn.md
+│   └── container-toolkit.md
+├── 02-model-management/
+│   ├── huggingface.md
+│   ├── modelscope.md
+│   └── ollama.md
+├── 03-inference-framework/
+│   ├── vllm.md
+│   ├── sglang.md
+│   ├── llama-cpp.md
+│   └── tensorrt-llm.md
+├── 04-container-deployment/
+│   ├── docker.md
+│   └── docker-compose.md
+├── 05-kubernetes/
+│   ├── gpu-operator.md
+│   ├── vllm-deployment.md
+│   └── kserve.md
+├── 06-performance/
+│   ├── benchmark.md
+│   ├── kv-cache.md
+│   └── quantization.md
+├── 07-monitoring/
+│   ├── dcgm-exporter.md
+│   ├── prometheus.md
+│   └── grafana.md
+├── 08-troubleshooting/
+│   ├── cuda-error.md
+│   ├── gpu-oom.md
+│   └── nccl-error.md
+├── 09-model-gateway/
+│   ├── litellm.md
+│   └── openai-api.md
+└── 10-automation/
+    ├── install.sh
+    ├── deploy.sh
+    ├── health-check.sh
+    └── benchmark.sh
+</pre></div>
+</div>
+<p>推荐文档格式：Markdown + MkDocs Material；每条命令附适用版本、执行条件、预期输出、风险和回滚方法。</p>
+<p><strong>最值得优先建设的实战项目：Kubernetes 多 GPU 大模型推理平台。</strong></p>
+<p>将 vLLM + NVIDIA GPU Operator + DCGM Exporter + Prometheus + Grafana + LiteLLM 组合起来，实现模型部署、GPU 调度、API 服务、性能监控、统一路由及自动化运维。这比单纯熟悉某一个推理框架更有平台工程价值。</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+        <a href="index.html" class="btn btn-neutral float-left" title="llmops" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2026, CaiJianfeng。
+      <span class="lastupdated">最后更新于 2026-12-09.
+      </span></p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
